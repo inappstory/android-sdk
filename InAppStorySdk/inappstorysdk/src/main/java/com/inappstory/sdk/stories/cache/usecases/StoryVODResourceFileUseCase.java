@@ -1,6 +1,7 @@
 package com.inappstory.sdk.stories.cache.usecases;
 
 
+import android.util.Log;
 import android.util.Pair;
 
 import androidx.annotation.WorkerThread;
@@ -72,6 +73,7 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
                     fileState.file.getAbsolutePath()
             );
             if (result != null) {
+             //   Log.e("StoryVODResource", url + " local " + rangeStart + " " + rangeEnd);
                 downloadLog.generateResponseLog(true, filePath);
                 downloadLog.sendRequestResponseLog();
                 return new StoryVODResourceFileUseCaseResult(
@@ -81,6 +83,7 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
                 );
             }
         }
+       // Log.e("StoryVODResource", url + " download " + rangeStart + " " + rangeEnd);
         if (vodJournalItem == null) {
             vodJournalItem = generateVODCacheItem();
             vodCacheJournal.putItem(vodJournalItem);
@@ -98,8 +101,8 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
             downloadLog.sendResponseLog();
             if (result != null) {
                 if (vodDownloader.putBytesToFile(rangeStart, result.second, filePath)) {
-                    vodJournalItem.addPart(rangeStart, rangeEnd);
                     vodJournalItem.setFullSize(result.first.length());
+                    vodJournalItem.addPart(rangeStart, rangeEnd);
                     vodCacheJournal.putItem(vodJournalItem);
                     long size = vodJournalItem.getDownloadedSize();
 
