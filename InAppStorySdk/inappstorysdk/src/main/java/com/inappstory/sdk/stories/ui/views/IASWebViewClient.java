@@ -155,6 +155,7 @@ public class IASWebViewClient extends WebViewClient {
                     core,
                     item.getUrl(),
                     uniqueKey,
+                    false,
                     range.start(),
                     range.end()
             ).getFile();

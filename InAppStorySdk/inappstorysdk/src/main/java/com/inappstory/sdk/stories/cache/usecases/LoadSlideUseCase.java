@@ -29,6 +29,7 @@ public class LoadSlideUseCase {
                 core,
                 url,
                 uniqueKey,
+                true,
                 start,
                 end
         ).getFile() != null;
