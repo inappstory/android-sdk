@@ -38,9 +38,22 @@ import java.util.concurrent.Executors;
 public class SlidesDownloader {
 
     private final LoopedExecutor loopedExecutor = new LoopedExecutor(10, 20, getClass().getName());
-    private final ExecutorService loadSlideExecutor = Executors.newSingleThreadExecutor();
 
     private boolean initialized = false;
+
+
+    List<SlideTaskKey> firstPriority = new ArrayList<>();
+    List<SlideTaskKey> maxPriority = new ArrayList<>();
+    List<SlideTaskKey> secondPriority = new ArrayList<>();
+
+    HashMap<SlideTaskKey, Long> slideErrorDelayed = new HashMap<>();
+    private final Object pageViewModelsLock = new Object();
+    List<IReaderSlideViewModel> pageViewModels = new ArrayList<>();
+
+    private final HashMap<SlideTaskKey, SlideTask> slideTasks = new HashMap<>();
+
+    private final SlideErrorCallback onSlideError;
+    private boolean locked = false;
 
     public void init() {
         if (initialized) return;
@@ -146,12 +159,6 @@ public class SlidesDownloader {
         return 0;
     }
 
-
-    List<SlideTaskKey> firstPriority = new ArrayList<>();
-    List<SlideTaskKey> maxPriority = new ArrayList<>();
-    List<SlideTaskKey> secondPriority = new ArrayList<>();
-
-    //adjacent - for next and prev story
     boolean changePriority(
             ContentIdWithIndex current,
             List<ContentIdWithIndex> adjacents,
@@ -240,39 +247,6 @@ public class SlidesDownloader {
         }
     }
 
-    public void changePriorityForSingleWithLoop(
-            ContentIdWithIndex current,
-            ContentType type
-    ) {
-        int currentId = current.id();
-        int currentIndex = current.index();
-        synchronized (slideTasksLock) {
-            ContentIdAndType contentIdAndType = new ContentIdAndType(currentId, type);
-            IReaderContentHolder readerContentHolder = core.contentHolder().readerContent();
-            IReaderContent currentStory = readerContentHolder.getByIdAndType(
-                    currentId, type
-            );
-            int sc = currentStory.actualSlidesCount();
-            for (int i = 0; i < sc; i++) {
-                SlideTaskKey kv = new SlideTaskKey(contentIdAndType, i);
-                firstPriority.remove(kv);
-            }
-            Set<Integer> loopedIndexes = new HashSet<>();
-            loopedIndexes.add(currentIndex);
-            loopedIndexes.add(currentIndex + 1 % sc);
-            loopedIndexes.add((currentIndex - 1 + sc) % sc);
-            for (int i = 0; i < sc; i++) {
-                SlideTaskKey kv = new SlideTaskKey(contentIdAndType, i);
-                if (loopedIndexes.contains(i))
-                    continue;
-                firstPriority.add(kv);
-            }
-            for (Integer ind : loopedIndexes) {
-                firstPriority.add(ind == currentIndex ? 0 : 1, new SlideTaskKey(contentIdAndType, ind));
-            }
-        }
-    }
-
     public void setMaxPriority(ContentIdAndType contentIdAndType, int slideIndex, boolean firstPosition) {
         SlideTaskKey slideTaskKey = new SlideTaskKey(contentIdAndType, slideIndex);
         synchronized (slideTasksLock) {
@@ -325,10 +299,7 @@ public class SlidesDownloader {
                         loadSlideError(slideTaskKey);
                     } else if (slideTask.loadType == 2 && slideTask.forced) {
                         slideLoaded(slideTaskKey, slideTask.assetKeys);
-                    } /*else if (slideTask.loadType == 2) {
-                        loadSlide(slideTaskKey);
-                    }*/
-
+                    }
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -383,8 +354,6 @@ public class SlidesDownloader {
     }
 
 
-    private final SlideErrorCallback onSlideError;
-
     private void loadSlideError(SlideTaskKey slideTaskKey) {
         synchronized (slideTasksLock) {
             Objects.requireNonNull(slideTasks.get(slideTaskKey)).loadType = -1;
@@ -394,10 +363,6 @@ public class SlidesDownloader {
             pageViewModelsCopy.addAll(pageViewModels);
         }
         if (pageViewModelsCopy.isEmpty()) {
-            slideErrorDelayed.put(
-                    slideTaskKey,
-                    System.currentTimeMillis()
-            );
             return;
         }
         ContentIdAndType contentIdAndType = slideTaskKey.contentIdAndType;
@@ -419,8 +384,6 @@ public class SlidesDownloader {
             onSlideError.invoke(slideTaskKey);
         loopedExecutor.freeExecutor();
     }
-
-    private boolean locked = false;
 
     private final Runnable queueLoadSlideRunnable = new Runnable() {
 
@@ -511,7 +474,7 @@ public class SlidesDownloader {
         return true;
     }
 
-    public void checkLayout(
+    void checkLayout(
             final IReaderSlideViewModel pageViewModel,
             final int slideIndex
     ) {
@@ -536,7 +499,7 @@ public class SlidesDownloader {
         });
     }
 
-    public void checkBundleResources(
+    void checkBundleResources(
             final IReaderSlideViewModel pageViewModel,
             final int slideIndex,
             final Set<String> assetKeys
@@ -569,12 +532,6 @@ public class SlidesDownloader {
             assetsHolder.downloadAssets();
         }
     }
-
-    HashMap<SlideTaskKey, Long> slideErrorDelayed = new HashMap<>();
-
-
-    private final Object pageViewModelsLock = new Object();
-    List<IReaderSlideViewModel> pageViewModels = new ArrayList<>();
 
     private void slideLoaded(final SlideTaskKey key, Set<String> assetKeys) {
         ContentIdAndType contentIdAndType = key.contentIdAndType;
@@ -618,6 +575,4 @@ public class SlidesDownloader {
             return null;
         }
     }
-
-    private HashMap<SlideTaskKey, SlideTask> slideTasks = new HashMap<>();
 }
