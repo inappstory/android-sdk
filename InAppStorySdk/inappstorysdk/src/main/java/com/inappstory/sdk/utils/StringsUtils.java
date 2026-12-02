@@ -124,19 +124,36 @@ public class StringsUtils {
     }
 
     public static ContentRange parseContentRangeSafe(String rangeHeader, long fallbackLength) {
-        if (rangeHeader == null || !rangeHeader.contains("/")) {
+        if (rangeHeader == null || rangeHeader.trim().isEmpty()) {
             return new ContentRange(-1, -1, fallbackLength);
         }
         try {
-            String[] parts = rangeHeader.split("/");
-            String rangePart = parts[0].replace("bytes ", "").trim();
-            String[] rangeBounds = rangePart.split("-");
+            String normalized = rangeHeader.trim();
+            String lowerNormalized = normalized.toLowerCase();
+            if (lowerNormalized.startsWith("bytes=")) {
+                normalized = normalized.substring(6).trim();
+            } else if (lowerNormalized.startsWith("bytes ")) {
+                normalized = normalized.substring(6).trim();
+            }
+            String[] slashParts = normalized.split("/", 2);
+            String rangePart = slashParts[0].trim();
 
-            long start = Long.parseLong(rangeBounds[0]);
-            long end = Long.parseLong(rangeBounds[1]);
+            String[] dashParts = rangePart.split("-", 2);
+            if (dashParts.length != 2) {
+                return new ContentRange(-1, -1, fallbackLength);
+            }
+
+            long start = Long.parseLong(dashParts[0].trim());
+            long end = Long.parseLong(dashParts[1].trim());
+
             long totalLength = fallbackLength;
-            if (parts.length > 1 && !parts[1].trim().equals("*")) {
-                totalLength = Long.parseLong(parts[1].trim());
+            if (slashParts.length > 1) {
+                String totalPart = slashParts[1].trim();
+                if (!totalPart.equals("*")) {
+                    totalLength = Long.parseLong(totalPart);
+                } else if (end >= start) {
+                    totalLength = end + 1;
+                }
             } else if (end >= start) {
                 totalLength = end + 1;
             }
@@ -145,6 +162,38 @@ public class StringsUtils {
         } catch (Exception e) {
             return new ContentRange(-1, -1, fallbackLength);
         }
+    }
+
+    public static ContentRange getRange(String rangeHeader, long contentLength) {
+        String[] sections = rangeHeader.split("/");
+        String rangeSection = "";
+        rangeSection = sections[0];
+
+        String rangeReplaced = rangeSection.replaceAll("[^0-9]+", " ").trim();
+        String[] ranges = rangeReplaced.split(" ");
+        long start = -1;
+        long length = 0;
+        try {
+            start = Long.parseLong(ranges[0]);
+        } catch (Exception e) {
+
+        }
+        long end = -1;
+        try {
+            end = Long.parseLong(ranges[1]);
+        } catch (Exception e) {
+
+        }
+        if (sections.length == 2) {
+            length = Long.parseLong(sections[1]);
+        } else {
+            if (end != -1) {
+                length = end;
+            } else {
+                length = contentLength;
+            }
+        }
+        return new ContentRange(start, end, length);
     }
 
     public static String escapeSingleQuotes(String raw) {

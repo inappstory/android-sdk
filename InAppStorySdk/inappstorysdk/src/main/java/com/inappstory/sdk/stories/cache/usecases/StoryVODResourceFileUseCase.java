@@ -1,6 +1,7 @@
 package com.inappstory.sdk.stories.cache.usecases;
 
 
+import android.util.Log;
 import android.util.Pair;
 
 import androidx.annotation.WorkerThread;
@@ -61,6 +62,7 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
                 && vodJournalItem != null
                 && vodJournalItem.hasPart(rangeStart, rangeEnd)
         ) {
+            Log.e("VOD_Download", url + " local try " + rangeStart + " " + rangeEnd);
             result = vodDownloader.getBytesFromFile(
                     new ContentRange(
                             rangeStart,
@@ -70,6 +72,7 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
                     fileState.file.getAbsolutePath()
             );
             if (result != null) {
+                Log.e("VOD_Download", url + " local success " + rangeStart + " " + rangeEnd);
                 downloadLog.generateResponseLog(true, filePath);
                 downloadLog.sendRequestResponseLog();
                 return new StoryVODResourceFileUseCaseResult(
@@ -87,6 +90,7 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
         try {
             downloadLog.sendRequestLog();
             downloadLog.generateResponseLog(false, filePath);
+            Log.e("VOD_Download", url + " download try " + rangeStart + " " + rangeEnd);
             bytesForRange =
                     vodDownloader.downloadBytes(
                             url,
@@ -96,9 +100,12 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
                     );
             downloadLog.sendResponseLog();
             if (bytesForRange != null) {
+                Log.e("VOD_Download", url + " download success " + rangeStart + " " + rangeEnd);
                 if (vodDownloader.putBytesToFile(rangeStart, bytesForRange.content(), filePath)) {
-                    vodJournalItem.addPart(rangeStart, rangeEnd);
+
+                    Log.e("VOD_Download", url + " download put " + rangeStart + " " + rangeEnd);
                     vodJournalItem.setFullSize(bytesForRange.range().length());
+                    vodJournalItem.addPart(rangeStart, rangeEnd);
                     vodCacheJournal.putItem(vodJournalItem);
                     long size = vodJournalItem.getDownloadedSize();
                     CacheJournalItem cacheJournalItem = generateCacheItem(size, size);
@@ -111,8 +118,11 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
                 }
             }
         } catch (Exception e) {
+            Log.e("VOD_Download", url + " download failed " + rangeStart + " " + rangeEnd + " " + e.getMessage());
             e.printStackTrace();
+            return null;
         }
+        Log.e("VOD_Download", url + " download failed " + rangeStart + " " + rangeEnd);
         return null;
     }
 

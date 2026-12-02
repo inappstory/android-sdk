@@ -325,7 +325,9 @@ public class SlidesDownloader {
                         loadSlideError(slideTaskKey);
                     } else if (slideTask.loadType == 2 && slideTask.forced) {
                         slideLoaded(slideTaskKey, slideTask.assetKeys);
-                    }
+                    } /*else if (slideTask.loadType == 2) {
+                        loadSlide(slideTaskKey);
+                    }*/
 
                 }
             } catch (Exception e) {
