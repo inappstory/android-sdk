@@ -1,0 +1,20 @@
+package com.inappstory.sdk.stories.cache;
+
+public enum SlideTaskPriorityType {
+    STORY_UI_CURRENT,
+    STORY_UI_CURRENT_SLIDE0,
+    STORY_UI_CURRENT_SLIDE1,
+    STORY_UI_NEXT_SLIDE0,
+    STORY_UI_NEXT_SLIDE1,
+    STORY_UI_PREV_SLIDE0,
+    STORY_UI_PREV_SLIDE1,
+    STORY_BG,
+
+    IAM_BG,
+    IAM_UI_CURRENT,
+
+    BANNER_BG,
+    BANNER_UI_CURRENT,
+    BANNER_UI_NEXT,
+    BANNER_UI_PREV
+}
