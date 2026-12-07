@@ -2,7 +2,23 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 apply plugin: 'maven-publish'
 
+def getVersionName = { ->
+    return inappstory_output_version
+}
+
+def getArtifactId = { ->
+    return "android-sdk"
+}
+
+def getGroupId = { ->
+    return "io.github.inappstory"
+}
+def getGhGroupId = { ->
+    return "com.github.inappstory"
+}
+
 def gitCommitHash = 'git rev-parse --verify --short HEAD'.execute().text.trim()
+
 
 android {
     compileSdk inappstory_target_sdk
@@ -54,11 +70,11 @@ android {
         jvmTarget = '1.8'
         freeCompilerArgs = ['-Xjvm-default=compatibility']
     }
-   /* publishing {
-        singleVariant("maven") {
+    publishing {
+        singleVariant("release") {
             withSourcesJar()
         }
-    }*/
+    }
     namespace 'com.inappstory.sdk'
 }
 
@@ -81,4 +97,30 @@ dependencies {
     implementation 'androidx.palette:palette:1.0.0'
     implementation "com.github.inappstory:android-sdk-utilsconnector:$utils_connector_version"
     // implementation "com.github.paperrose:iasutilsconnector:1.0.2"
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.release
+
+                groupId = getGhGroupId()
+                artifactId = getArtifactId()
+                version = System.getenv("GITHUB_REF_NAME") ?: getVersionName()
+            }
+        }
+
+        repositories {
+            maven {
+                name = "GitHubPackages"
+                url = uri("https://maven.pkg.github.com/inappstory/android-sdk")
+
+                credentials {
+                    username = System.getenv("GITHUB_ACTOR") ?: ""
+                    password = System.getenv("GITHUB_TOKEN") ?: ""
+                }
+            }
+        }
+    }
 }
