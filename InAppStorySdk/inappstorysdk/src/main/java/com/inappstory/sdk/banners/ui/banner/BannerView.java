@@ -87,7 +87,6 @@ public class BannerView extends FrameLayout implements Observer<BannerState> {
         bannerWebView.slideViewModel(bannerViewModel);
         BannerState state = bannerViewModel.getCurrentBannerState();
         bannerId = state.bannerId();
-        // Log.e("UpdateBannerState", state.toString());
         onUpdate(state);
         bannerWebView.checkIfClientIsSet();
     }
