@@ -196,7 +196,6 @@ public class IASWebViewClient extends WebViewClient {
             if (response != null) {
                 return response;
             } else {
-                Log.e("shouldInterceptRequest", request.getUrl().toString() + " error");
             }
         } catch (Exception e) {
 

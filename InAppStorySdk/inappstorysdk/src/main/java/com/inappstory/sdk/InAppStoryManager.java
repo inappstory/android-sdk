@@ -228,7 +228,7 @@ public class InAppStoryManager implements IASBackPressHandler {
     @SuppressLint(DEBUG_API)
     public static void showDLog(String tag, String message) {
         IASLogger currentLogger = logger != null ? logger : defaultLogger;
-        if (currentLogger != null) currentLogger.showELog(tag, message);
+        if (currentLogger != null) currentLogger.showDLog(tag, message);
         InAppStoryManager.useCore(new UseIASCoreCallback() {
             @Override
             public void use(@NonNull IASCore core) {
