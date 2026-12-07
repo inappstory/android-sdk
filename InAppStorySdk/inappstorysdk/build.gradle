@@ -1,20 +1,6 @@
-import com.vanniktech.maven.publish.SonatypeHost
-
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 apply plugin: 'maven-publish'
-
-def getVersionName = { ->
-    return inappstory_output_version
-}
-
-def getArtifactId = { ->
-    return "android-sdk"
-}
-
-def getGroupId = { ->
-    return "io.github.inappstory"
-}
 
 def gitCommitHash = 'git rev-parse --verify --short HEAD'.execute().text.trim()
 
