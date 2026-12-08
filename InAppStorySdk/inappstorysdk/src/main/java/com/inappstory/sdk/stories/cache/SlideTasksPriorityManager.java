@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class SlidesTasksPriorityManager {
+public class SlideTasksPriorityManager {
     private final List<ContentType> readerStack = new ArrayList<>();
     private final List<SlideTaskWithPriority> phantomTaskPriorities = new ArrayList<>();
     private final Set<SlideTaskKey> actualTasks = new HashSet<>();
@@ -18,7 +18,7 @@ public class SlidesTasksPriorityManager {
 
     private final Object lock = new Object();
 
-    public SlidesTasksPriorityManager() {
+    public SlideTasksPriorityManager() {
         synchronized (lock) {
             readerStack.add(ContentType.BANNER);
         }
