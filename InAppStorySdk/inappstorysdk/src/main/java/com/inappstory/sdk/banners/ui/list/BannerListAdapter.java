@@ -1,5 +1,6 @@
 package com.inappstory.sdk.banners.ui.list;
 
+import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,12 +11,18 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.inappstory.sdk.InAppStoryManager;
 import com.inappstory.sdk.R;
 import com.inappstory.sdk.banners.ICustomBannerPlaceholder;
+import com.inappstory.sdk.banners.ui.banner.BannerInit;
 import com.inappstory.sdk.banners.ui.banner.BannerView;
 import com.inappstory.sdk.core.IASCore;
 import com.inappstory.sdk.core.UseIASCoreCallback;
+import com.inappstory.sdk.core.banners.BannerCarouselState;
 import com.inappstory.sdk.core.banners.BannerDownloadManager;
+import com.inappstory.sdk.core.banners.BannerListState;
+import com.inappstory.sdk.core.banners.BannerPlaceViewModelsHolder;
 import com.inappstory.sdk.core.banners.IBannerPlaceLoadCallback;
 import com.inappstory.sdk.core.banners.IBannerViewModel;
+import com.inappstory.sdk.core.banners.IBannerWidgetState;
+import com.inappstory.sdk.core.banners.IBannersWidgetViewModel;
 import com.inappstory.sdk.core.data.IBanner;
 
 import java.util.ArrayList;
@@ -65,7 +72,31 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
     public BannerViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.cs_banner_list_item, parent, false);
-        return new BannerViewHolder(view, banners.get(viewType).bannerAppearance().singleBannerAspectRatio());
+        BannerViewHolder viewHolder = new BannerViewHolder(
+                view,
+                banners.get(viewType).bannerAppearance().singleBannerAspectRatio()
+        );
+        return viewHolder;
+    }
+
+    private void bannerInitFailed() {
+        InAppStoryManager.useCore(new UseIASCoreCallback() {
+            @Override
+            public void use(@NonNull IASCore core) {
+                BannerPlaceViewModelsHolder holder = core
+                        .widgetViewModels()
+                        .bannerPlaceViewModels();
+                IBannersWidgetViewModel bannersWidgetViewModel =
+                        holder.get(
+                                uniqueId
+                        );
+                final IBannerWidgetState widgetState =
+                        bannersWidgetViewModel.getCurrentBannerPlaceState().copy().items(new ArrayList<>());
+                bannersWidgetViewModel.updateState(
+                        widgetState
+                );
+            }
+        });
     }
 
 
@@ -115,6 +146,10 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull BannerViewHolder holder, int position) {
         BannerView bannerView = holder.bannerView;
+        if (!bannerView.hasWebView()) {
+            bannerInitFailed();
+            return;
+        }
         bannerView.setListLoadCallback(listLoadCallback);
         bannerView.setLoadingPlaceholder(bannerPlaceholderCreator.onCreate(bannerView.getContext()));
         bannerView.setBannerRadius(bannerRadius);
@@ -122,7 +157,7 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
         bannerView.setTag(tag);
         IBanner banner = banners.get(position % banners.size());
         bannerView.setBannerBackground(banner.bannerAppearance().backgroundDrawable());
-       // bannerView.setSize(itemWidth, banner.bannerAppearance().singleBannerAspectRatio(), true);
+        // bannerView.setSize(itemWidth, banner.bannerAppearance().singleBannerAspectRatio(), true);
         final int bannerId = banner.id();
         final IBannerViewModel bannerViewModel = core
                 .widgetViewModels()

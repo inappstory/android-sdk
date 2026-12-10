@@ -75,6 +75,10 @@ public class BannerView extends FrameLayout implements Observer<BannerState> {
     private View refresh;
     private CardView bannerContainer;
 
+    public boolean hasWebView() {
+        return bannerWebView != null;
+    }
+
     public boolean isLoaded() {
         return isLoaded;
     }

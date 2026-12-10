@@ -128,6 +128,7 @@ public class BannerPagerAdapter extends PagerAdapter implements Observer<BannerS
         bannerView.setListLoadCallback(listLoadCallback);
         return bannerView;
     }
+
     private void bannerInitFailed(boolean reload) {
         InAppStoryManager.useCore(new UseIASCoreCallback() {
             @Override
