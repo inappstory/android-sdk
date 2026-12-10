@@ -37,11 +37,12 @@ public class BannerPagerAdapter extends PagerAdapter implements Observer<BannerS
     private final float itemWidth;
     private final boolean loop;
     private final float bannerRadius;
+    private final int bannersOnScreen;
     private final String iterationId;
     private final ICustomBannerPlaceholder bannerPlaceholderCreator;
 
     public boolean isLoop() {
-        return loop;
+        return (loop && banners != null && banners.size() >= bannersOnScreen + 1);
     }
 
 
@@ -54,6 +55,7 @@ public class BannerPagerAdapter extends PagerAdapter implements Observer<BannerS
             IBannerPlaceLoadCallback bannerPlaceLoadCallback,
             String iterationId,
             boolean loop,
+            int bannersOnScreen,
             float iwRatio,
             float itemWidth,
             float bannerRadius
@@ -67,6 +69,7 @@ public class BannerPagerAdapter extends PagerAdapter implements Observer<BannerS
         this.iterationId = iterationId;
         this.bannerPlace = bannerPlace;
         this.loop = loop;
+        this.bannersOnScreen = bannersOnScreen;
         this.core = core;
         this.bannerRadius = bannerRadius;
         subscribeToFirst();
@@ -209,7 +212,7 @@ public class BannerPagerAdapter extends PagerAdapter implements Observer<BannerS
 
     @Override
     public int getCount() {
-        return (loop ? 500 : 1) * banners.size();
+        return (isLoop() ? 500 : 1) * banners.size();
     }
 
     public int getDataCount() {
@@ -217,7 +220,12 @@ public class BannerPagerAdapter extends PagerAdapter implements Observer<BannerS
     }
 
     public int getStartedIndex() {
-        return (loop ? 200 : 0) * banners.size();
+        return (isLoop() ? 200 : 0) * banners.size();
+    }
+
+    @Override
+    public int getItemPosition(@NonNull Object object) {
+        return POSITION_NONE;
     }
 
     @Override
@@ -227,5 +235,33 @@ public class BannerPagerAdapter extends PagerAdapter implements Observer<BannerS
 
     @Override
     public void onUpdate(BannerState newValue) {
+        if (newValue == null) return;
+
+       /* Log.e("ObserverUpdate", Thread.currentThread().getName() + " PagerAdapter onUpdate " + newValue);
+        if (currentState == null ||
+                (newValue.loadState() != currentState.loadState())
+        ) {
+            if (Objects.requireNonNull(newValue.loadState()) == BannerLoadStates.FAILED) {
+                if (listLoadCallback != null)
+                    listLoadCallback.bannerLoadError(newValue.bannerId(), newValue.bannerIsActive());
+            }
+        }
+        if (currentState == null ||
+                (newValue.slideJSStatus() != currentState.slideJSStatus())
+        ) {
+            if (newValue.slideJSStatus() == 1) {
+                if (listLoadCallback != null)
+                    listLoadCallback.bannerLoaded(newValue.bannerId(), newValue.bannerIsActive());
+            }
+
+        }*/
+        //currentState = newValue;
+    }
+
+    public void removeBanner(IBanner removedData) {
+        if (banners.contains(removedData)) {
+            banners.remove(removedData);
+            notifyDataSetChanged();
+        }
     }
 }

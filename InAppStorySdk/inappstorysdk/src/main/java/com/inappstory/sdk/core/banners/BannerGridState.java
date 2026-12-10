@@ -48,9 +48,13 @@ public class BannerGridState implements IBannerWidgetState {
     }
 
     public BannerGridState items(List<IBanner> items) {
-        this.items = items;
+        if (items != null)
+            this.items = new ArrayList<>(items);
+        else
+            this.items = null;
         return this;
     }
+
 
     public BannerGridState tags(List<String> tags) {
         this.tags = tags;

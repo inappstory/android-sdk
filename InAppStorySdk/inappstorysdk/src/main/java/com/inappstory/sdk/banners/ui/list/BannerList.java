@@ -1,7 +1,6 @@
 package com.inappstory.sdk.banners.ui.list;
 
 
-import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 
 import android.content.Context;
@@ -12,7 +11,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.View;
-import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -24,6 +22,7 @@ import com.inappstory.sdk.AppearanceManager;
 import com.inappstory.sdk.InAppStoryManager;
 import com.inappstory.sdk.R;
 import com.inappstory.sdk.banners.BannerPlaceLoadCallback;
+import com.inappstory.sdk.banners.IBannerHideCallback;
 import com.inappstory.sdk.banners.ICustomBannerPlaceholder;
 import com.inappstory.sdk.banners.ui.IBannersWidget;
 import com.inappstory.sdk.banners.ui.banner.BannerView;
@@ -81,6 +80,40 @@ public class BannerList extends RecyclerView implements Observer<BannerListState
         return customUniqueId != null ? customUniqueId : defaultUniqueId;
     }
 
+    private boolean externalPause = false;
+
+    public void pauseBanners() {
+        if (externalPause) return;
+        if (getLayoutManager() instanceof LinearLayoutManager) {
+            externalPause = true;
+            LinearLayoutManager layoutManager = (LinearLayoutManager) getLayoutManager();
+            for (int i = layoutManager.findFirstVisibleItemPosition();
+                 i < layoutManager.findLastVisibleItemPosition(); i++) {
+                View v = layoutManager.findViewByPosition(i);
+                if (v instanceof BannerView) {
+                    ((BannerView) v).pauseBanner();
+                }
+            }
+            //
+        }
+    }
+
+    public void resumeBanners() {
+        if (!externalPause) return;
+        if (getLayoutManager() instanceof LinearLayoutManager) {
+            externalPause = false;
+            LinearLayoutManager layoutManager = (LinearLayoutManager) getLayoutManager();
+            for (int i = layoutManager.findFirstVisibleItemPosition();
+                 i < layoutManager.findLastVisibleItemPosition(); i++) {
+                View v = layoutManager.findViewByPosition(i);
+                if (v instanceof BannerView) {
+                    ((BannerView) v).resumeBanner();
+                }
+            }
+        }
+    }
+
+
     public void uniqueId(String customUniqueId) {
         if (customUniqueId == null || customUniqueId.isEmpty()) {
             //TODO Log error
@@ -113,12 +146,6 @@ public class BannerList extends RecyclerView implements Observer<BannerListState
 
     @Override
     public void setAdapter(@Nullable Adapter adapter) {
-        final int orientation = customBannerListAppearance.orientation();
-        if (orientation == HORIZONTAL) {
-            setNestedScrollingEnabled(getLayoutParams().width != WRAP_CONTENT);
-        } else {
-            setNestedScrollingEnabled(getLayoutParams().height != WRAP_CONTENT);
-        }
         setLayoutManager(customLayoutManager != null ? customLayoutManager : defaultLayoutManager);
         updateAppearance();
         super.setAdapter(adapter);
@@ -260,6 +287,7 @@ public class BannerList extends RecyclerView implements Observer<BannerListState
     ) {
         super(context, attrs);
         init();
+        initAttrs(context, attrs);
     }
 
     public BannerList(
@@ -269,9 +297,10 @@ public class BannerList extends RecyclerView implements Observer<BannerListState
     ) {
         super(context, attrs, defStyleAttr);
         init();
+        initAttrs(context, attrs);
     }
 
-    private final IBannerPlaceLoadCallback internalBannerPlaceLoadCallback = new InnerBannerPlaceLoadCallback() {
+    final IBannerPlaceLoadCallback internalBannerPlaceLoadCallback = new InnerBannerPlaceLoadCallback() {
         @Override
         public void bannerPlaceLoaded(List<IBanner> banners) {
             List<BannerData> bannerData = new ArrayList<>();
@@ -297,19 +326,22 @@ public class BannerList extends RecyclerView implements Observer<BannerListState
 
         @Override
         public void loadError() {
-            if (bannerPlaceLoadCallback != null) bannerPlaceLoadCallback.loadError();
+            if (bannerPlaceLoadCallback != null)
+                bannerPlaceLoadCallback.loadError();
 
         }
 
         @Override
         public void bannerLoaded(int bannerId, boolean isCurrent) {
-            if (bannerPlaceLoadCallback != null) bannerLoaded(bannerId, isCurrent);
+            if (bannerPlaceLoadCallback != null)
+                bannerPlaceLoadCallback.bannerLoaded(bannerId, isCurrent);
 
         }
 
         @Override
         public void bannerLoadError(int bannerId, boolean isCurrent) {
-            if (bannerPlaceLoadCallback != null) bannerLoadError(bannerId, isCurrent);
+            if (bannerPlaceLoadCallback != null)
+                bannerPlaceLoadCallback.bannerLoadError(bannerId, isCurrent);
         }
 
         @Override
@@ -331,6 +363,11 @@ public class BannerList extends RecyclerView implements Observer<BannerListState
         this.bannerPlaceLoadCallback = bannerPlaceLoadCallback;
     }
 
+    @Override
+    public void bannerHideCallback(IBannerHideCallback removeCallback) {
+
+    }
+
     public void reloadBanners() {
         loadBanners(true);
     }
@@ -349,42 +386,9 @@ public class BannerList extends RecyclerView implements Observer<BannerListState
         }
     }
 
-    private boolean externalPause = false;
-
-    public void pauseBanners() {
-        if (externalPause) return;
-        if (getLayoutManager() instanceof LinearLayoutManager) {
-            externalPause = true;
-            LinearLayoutManager layoutManager = (LinearLayoutManager) getLayoutManager();
-            for (int i = layoutManager.findFirstVisibleItemPosition();
-                 i < layoutManager.findLastVisibleItemPosition(); i++) {
-                View v = layoutManager.findViewByPosition(i);
-                if (v instanceof BannerView) {
-                    ((BannerView) v).pauseBanner();
-                }
-            }
-            //
-        }
-    }
-
-    public void resumeBanners() {
-        if (!externalPause) return;
-        if (getLayoutManager() instanceof LinearLayoutManager) {
-            externalPause = false;
-            LinearLayoutManager layoutManager = (LinearLayoutManager) getLayoutManager();
-            for (int i = layoutManager.findFirstVisibleItemPosition();
-                 i < layoutManager.findLastVisibleItemPosition(); i++) {
-                View v = layoutManager.findViewByPosition(i);
-                if (v instanceof BannerView) {
-                    ((BannerView) v).resumeBanner();
-                }
-            }
-        }
-    }
-
     private void initAttrs(@NonNull Context context, @Nullable AttributeSet attrs) {
-        TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.BannerPlace);
-        setPlaceId(typedArray.getString(R.styleable.BannerPlace_cs_place_id));
+        TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.BannerList);
+        setPlaceId(typedArray.getString(R.styleable.BannerList_cs_banner_place_id));
     }
 
     public void setPlaceId(final String placeId) {

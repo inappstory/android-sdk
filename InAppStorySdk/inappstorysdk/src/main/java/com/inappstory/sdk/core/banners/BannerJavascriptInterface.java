@@ -20,6 +20,10 @@ public class BannerJavascriptInterface {
         slideViewModel.renderReady();
     }
 
+    @JavascriptInterface
+    public void closeStory(String reason) {
+        slideViewModel.closeReader();
+    }
 
     @JavascriptInterface
     public void writeToClipboard(String payload) {
