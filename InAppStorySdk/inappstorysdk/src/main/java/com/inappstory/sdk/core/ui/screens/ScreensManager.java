@@ -137,7 +137,8 @@ public class ScreensManager implements IScreensLauncher,
     public boolean onBackPressed() {
         IIAMReaderViewModel iamReaderViewModel = iamReaderViewModel();
         IAMReaderState state = iamReaderViewModel.getCurrentState();
-        if (!state.uiState.equals(IAMReaderUIStates.CLOSED)) {
+        if (!state.uiState.equals(IAMReaderUIStates.CLOSED) &&
+                !state.uiState.equals(IAMReaderUIStates.FORCE_CLOSED)) {
             if (state.canBeClosed)
                 getIAMScreenHolder().closeScreen();
             return true;

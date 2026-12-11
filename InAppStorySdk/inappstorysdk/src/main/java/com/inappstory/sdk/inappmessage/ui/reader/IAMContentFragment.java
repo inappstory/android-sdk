@@ -62,6 +62,11 @@ public class IAMContentFragment extends Fragment implements Observer<IAMReaderSl
     IIAMReaderSlideViewModel readerSlideViewModel;
     IAMReaderSlideState currentState;
 
+
+    public boolean hasWebView() {
+        return contentWebView != null;
+    }
+
     public void changeContentWebViewSwipe(boolean swiped) {
         if (contentWebView instanceof IAMWebView) {
             ((IAMWebView) contentWebView).swiped = swiped;
@@ -327,14 +332,15 @@ public class IAMContentFragment extends Fragment implements Observer<IAMReaderSl
                     if (readerState != null)
                         setWebViewBackground();
                 } else {
-                    readerViewModel.updateCurrentUiState(IAMReaderUIStates.CLOSED);
+                    readerViewModel.updateCurrentUiState(IAMReaderUIStates.FORCE_CLOSED);
                 }
             }
         });
     }
 
     private void setWebViewBackground() {
-        contentWebView.setBackgroundColor(Color.argb(1, 255, 255, 255));
+        if (contentWebView != null)
+            contentWebView.setBackgroundColor(Color.argb(1, 255, 255, 255));
     }
 
     private String generateShowSlidesConfig(IAMReaderSlideState value) {

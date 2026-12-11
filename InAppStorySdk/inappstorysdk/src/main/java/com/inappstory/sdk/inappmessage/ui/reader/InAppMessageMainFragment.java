@@ -237,6 +237,9 @@ public class InAppMessageMainFragment extends Fragment implements Observer<IAMRe
                 );
         t.addToBackStack("IAM_CONTENT_FRAGMENT");
         t.commit();
+      /*  if (contentFragment != null && !contentFragment.hasWebView()) {
+            forceFinish();
+        }*/
         if (contentContainer != null) {
             contentContainer.setRefreshClick(v -> {
                 if (contentFragment != null) {
@@ -316,9 +319,14 @@ public class InAppMessageMainFragment extends Fragment implements Observer<IAMRe
         switch (uiState) {
             case OPENING:
                 showContainer();
+
                 break;
             case CLOSING:
                 hideContainerWithAnimation();
+                break;
+            case FORCE_CLOSED:
+                if (readerViewModel != null)
+                    readerViewModel.updateCurrentUiState(IAMReaderUIStates.CLOSED);
                 break;
             case CLOSED:
                 hideContainer();

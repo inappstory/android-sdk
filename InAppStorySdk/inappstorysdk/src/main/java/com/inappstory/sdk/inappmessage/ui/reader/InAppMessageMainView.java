@@ -270,6 +270,10 @@ public class InAppMessageMainView extends FrameLayout implements Observer<IAMRea
             case CLOSING:
                 hideContainerWithAnimation();
                 break;
+            case FORCE_CLOSED:
+                if (readerViewModel != null)
+                    readerViewModel.updateCurrentUiState(IAMReaderUIStates.CLOSED);
+                break;
             case CLOSED:
                 hideContainer();
                 break;

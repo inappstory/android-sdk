@@ -74,8 +74,12 @@ public class IAMContentLayout extends FrameLayout implements Observer<IAMReaderS
 
 
     public void init(Context context) {
-        inflate(context, R.layout.cs_inappmessage_content_layout, this);
-        contentWebView = findViewById(R.id.webView);
+        try {
+            inflate(context, R.layout.cs_inappmessage_content_layout, this);
+            contentWebView = findViewById(R.id.webView);
+        } catch (Exception e) {
+            inflate(context, R.layout.cs_inappmessage_inflate_error_layout, this);
+        }
     }
 
     @Override
@@ -97,6 +101,10 @@ public class IAMContentLayout extends FrameLayout implements Observer<IAMReaderS
                 IIAMReaderViewModel readerViewModel = core.screensManager().iamReaderViewModel();
                 IAMReaderState readerState = readerViewModel.getCurrentState();
                 readerSlideViewModel = readerViewModel.slideViewModel();
+                if (contentWebView == null) {
+                    readerViewModel.updateCurrentUiState(IAMReaderUIStates.FORCE_CLOSED);
+                    return;
+                }
                 if (readerSlideViewModel != null) {
                     contentWebView.slideViewModel(readerSlideViewModel);
                     contentWebView.checkIfClientIsSet();
@@ -134,7 +142,8 @@ public class IAMContentLayout extends FrameLayout implements Observer<IAMReaderS
             readerSlideViewModel.removeSubscriber(this);
             readerSlideViewModel.singleTimeEvents().unsubscribe(callToActionDataObserver);
         }
-        contentWebView.stopSlide(false);
+        if (contentWebView != null)
+            contentWebView.stopSlide(false);
     }
 
 
@@ -142,13 +151,17 @@ public class IAMContentLayout extends FrameLayout implements Observer<IAMReaderS
         isPaused = true;
         if (readerSlideViewModel != null)
             readerSlideViewModel.readerIsClosing();
-        contentWebView.pauseSlide();
+        if (contentWebView != null)
+            contentWebView.pauseSlide();
+
     }
 
     public void onResume() {
         if (readerSlideViewModel != null)
             readerSlideViewModel.readerIsOpened(!isPaused);
-        contentWebView.resumeSlide();
+        if (contentWebView != null)
+            contentWebView.resumeSlide();
+
     }
 
     public void refreshClick() {
@@ -272,7 +285,8 @@ public class IAMContentLayout extends FrameLayout implements Observer<IAMReaderS
         ).sendApiRequest(apiRequestData.data(), new JsApiResponseCallback() {
             @Override
             public void onJsApiResponse(String result, String cb) {
-                contentWebView.loadJsApiResponse(result, cb);
+                if (contentWebView != null)
+                    contentWebView.loadJsApiResponse(result, cb);
             }
         });
     }
@@ -321,7 +335,8 @@ public class IAMContentLayout extends FrameLayout implements Observer<IAMReaderS
 
 
     private void setWebViewBackground() {
-        contentWebView.setBackgroundColor(Color.argb(1, 255, 255, 255));
+        if (contentWebView != null)
+            contentWebView.setBackgroundColor(Color.argb(1, 255, 255, 255));
     }
 
 
