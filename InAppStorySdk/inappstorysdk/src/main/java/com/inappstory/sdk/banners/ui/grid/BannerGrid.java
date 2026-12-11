@@ -24,6 +24,7 @@ import com.inappstory.sdk.banners.BannerData;
 import com.inappstory.sdk.banners.BannerPlaceLoadCallback;
 import com.inappstory.sdk.banners.ICustomBannerPlaceholder;
 import com.inappstory.sdk.banners.ui.IBannersWidget;
+import com.inappstory.sdk.banners.ui.banner.BannerInit;
 import com.inappstory.sdk.banners.ui.list.BannerList;
 import com.inappstory.sdk.banners.ui.list.BannerListAdapter;
 import com.inappstory.sdk.banners.ui.list.DefaultBannerListAppearance;
@@ -35,6 +36,7 @@ import com.inappstory.sdk.core.banners.BannerPlaceViewModelsHolder;
 import com.inappstory.sdk.core.banners.BannerWidgetViewModelType;
 import com.inappstory.sdk.core.banners.BannersWidgetLoadStates;
 import com.inappstory.sdk.core.banners.IBannerPlaceLoadCallback;
+import com.inappstory.sdk.core.banners.IBannerWidgetState;
 import com.inappstory.sdk.core.banners.IBannersWidgetViewModel;
 import com.inappstory.sdk.core.banners.ICustomBannerGridAppearance;
 import com.inappstory.sdk.core.banners.ICustomBannerListAppearance;
@@ -255,6 +257,13 @@ public class BannerGrid extends LinearLayout implements Observer<BannerListState
                     state.iterationId(),
                     uniqueId(),
                     customBannerGridAppearance,
+                    new BannerInit() {
+                        @Override
+                        public void onInitResult(boolean initSuccess) {
+                            if (!initSuccess)
+                                bannerInitFailed();
+                        }
+                    },
                     banners
             );
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -271,6 +280,26 @@ public class BannerGrid extends LinearLayout implements Observer<BannerListState
             addView(row, lp);
         }
         resumeBanners();
+    }
+
+    private void bannerInitFailed() {
+        InAppStoryManager.useCore(new UseIASCoreCallback() {
+            @Override
+            public void use(@NonNull IASCore core) {
+                BannerPlaceViewModelsHolder holder = core
+                        .widgetViewModels()
+                        .bannerPlaceViewModels();
+                IBannersWidgetViewModel bannersWidgetViewModel =
+                        holder.get(
+                                uniqueId()
+                        );
+                final IBannerWidgetState widgetState =
+                        bannersWidgetViewModel.getCurrentBannerPlaceState().copy().items(new ArrayList<>());
+                bannersWidgetViewModel.updateState(
+                        widgetState
+                );
+            }
+        });
     }
 
 

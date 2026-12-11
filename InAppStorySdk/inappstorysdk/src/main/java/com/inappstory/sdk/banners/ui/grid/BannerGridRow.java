@@ -133,6 +133,7 @@ public class BannerGridRow extends LinearLayout {
             String iterationId,
             String bannerGridId,
             ICustomBannerGridAppearance appearance,
+            BannerInit bannerInit,
             @NonNull List<IBanner> banners
     ) {
         removeAllViews();
@@ -161,14 +162,7 @@ public class BannerGridRow extends LinearLayout {
             );
             bannerViewModel.iterationId(iterationId);
             String tag = "banner_" + position;
-            BannerView bannerView = new BannerView(getContext(), new BannerInit() {
-                @Override
-                public void onInitResult(boolean initSuccess) {
-                    if (!initSuccess) {
-                        bannerInitFailed(false);
-                    }
-                }
-            });
+            BannerView bannerView = new BannerView(getContext(), bannerInit);
             //
             bannerView.setBannerBackground(banner.bannerAppearance().backgroundDrawable());
             bannerView.setSize(-1, -1, true);

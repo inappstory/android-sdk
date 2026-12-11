@@ -14,8 +14,11 @@ import com.inappstory.sdk.banners.ui.banner.BannerView;
 import com.inappstory.sdk.core.IASCore;
 import com.inappstory.sdk.core.UseIASCoreCallback;
 import com.inappstory.sdk.core.banners.BannerDownloadManager;
+import com.inappstory.sdk.core.banners.BannerPlaceViewModelsHolder;
 import com.inappstory.sdk.core.banners.IBannerPlaceLoadCallback;
 import com.inappstory.sdk.core.banners.IBannerViewModel;
+import com.inappstory.sdk.core.banners.IBannerWidgetState;
+import com.inappstory.sdk.core.banners.IBannersWidgetViewModel;
 import com.inappstory.sdk.core.data.IBanner;
 
 import java.util.ArrayList;
@@ -115,6 +118,10 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull BannerViewHolder holder, int position) {
         BannerView bannerView = holder.bannerView;
+        if (!bannerView.hasWebView()) {
+            bannerInitFailed();
+            return;
+        }
         bannerView.setListLoadCallback(listLoadCallback);
         bannerView.setLoadingPlaceholder(bannerPlaceholderCreator.onCreate(bannerView.getContext()));
         bannerView.setBannerRadius(bannerRadius);
@@ -144,6 +151,26 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
                 BannerDownloadManager bannerDownloadManager = core.contentLoader().bannerDownloadManager();
                 bannerDownloadManager.setMaxPriority(bannerId, false);
                 bannerViewModel.loadContent(false, null);
+            }
+        });
+    }
+
+    private void bannerInitFailed() {
+        InAppStoryManager.useCore(new UseIASCoreCallback() {
+            @Override
+            public void use(@NonNull IASCore core) {
+                BannerPlaceViewModelsHolder holder = core
+                        .widgetViewModels()
+                        .bannerPlaceViewModels();
+                IBannersWidgetViewModel bannersWidgetViewModel =
+                        holder.get(
+                                uniqueId
+                        );
+                final IBannerWidgetState widgetState =
+                        bannersWidgetViewModel.getCurrentBannerPlaceState().copy().items(new ArrayList<>());
+                bannersWidgetViewModel.updateState(
+                        widgetState
+                );
             }
         });
     }
