@@ -52,7 +52,13 @@ public class GameResourceUseCase extends GetCacheFileUseCase<Void> {
             List<WebResource> resources
     ) {
         super(core);
-        if (resources == null || resources.isEmpty()) throw new RuntimeException("");
+        if (resources == null || resources.isEmpty()) {
+            resource = null;
+            this.useCaseCallback = useCaseCallback;
+            this.interruption = interruption;
+            this.progressCallback = progressCallback;
+            return;
+        }
         WebResource resource = resources.get(0);
         this.useCaseCallback = useCaseCallback;
         this.interruption = interruption;
@@ -79,7 +85,7 @@ public class GameResourceUseCase extends GetCacheFileUseCase<Void> {
                 "resources_" +
                 gameInstanceId +
                 File.separator;
-        for (WebResource webResource: resources) {
+        for (WebResource webResource : resources) {
             symlinkKeys.add(symlinkDir + webResource.key);
         }
         this.filePath = realPath;
@@ -91,7 +97,7 @@ public class GameResourceUseCase extends GetCacheFileUseCase<Void> {
         } catch (Exception e) {
 
         }
-        for (String symlinkKey: symlinkKeys) {
+        for (String symlinkKey : symlinkKeys) {
             try {
                 Os.remove(symlinkKey);
             } catch (Exception e) {
@@ -151,6 +157,7 @@ public class GameResourceUseCase extends GetCacheFileUseCase<Void> {
 
     @Override
     public Void getFile() {
+        if (resource == null) return null;
         createSymlinks();
         if (!getLocalResource())
             downloadResource();
