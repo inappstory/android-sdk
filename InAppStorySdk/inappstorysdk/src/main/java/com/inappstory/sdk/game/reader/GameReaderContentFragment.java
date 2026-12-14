@@ -858,7 +858,7 @@ public class GameReaderContentFragment extends Fragment implements OverlapFragme
             return;
         }
         final ContentData dataModel = getStoryDataModel();
-        webViewClient = new IASWebViewClient();
+        webViewClient = new IASWebViewClient(getContext());
         webView.setWebViewClient(webViewClient);
         webView.setWebChromeClient(new WebChromeClient() {
 

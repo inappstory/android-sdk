@@ -27,6 +27,7 @@ import com.inappstory.sdk.network.JsonParser;
 import com.inappstory.sdk.stories.api.models.ContentIdWithIndex;
 import com.inappstory.sdk.stories.ui.views.IASWebView;
 import com.inappstory.sdk.stories.ui.views.IASWebViewClient;
+import com.inappstory.sdk.stories.ui.views.IASWebViewPathConvert;
 import com.inappstory.sdk.stories.ui.widgets.readerscreen.storiespager.ContentViewInteractor;
 import com.inappstory.sdk.stories.utils.Observer;
 import com.inappstory.sdk.utils.OnSwipeTouchListener;
@@ -145,10 +146,12 @@ public class IAMWebView extends IASWebView implements ContentViewInteractor, Obs
     public void loadSlide(String content) {
         if (slideViewModel == null) return;
         contentInScrollProcess(false);
-        String newContent = setDir(content, getContext());
+        String newContent = IASWebViewPathConvert.convertFilePaths(
+                getContext(), setDir(content, getContext())
+        );
 
         loadDataWithBaseURL(
-                "file:///data/",
+                "https://ias.local/",
                 newContent,
                 "text/html; charset=utf-8",
                 "UTF-8",
@@ -298,7 +301,7 @@ public class IAMWebView extends IASWebView implements ContentViewInteractor, Obs
                     new IAMReaderJavascriptInterface(slideViewModel),
                     "Android"
             );
-            setWebViewClient(new IASWebViewClient());
+            setWebViewClient(new IASWebViewClient(getContext()));
             setWebChromeClient(new WebChromeClient() {
                 @Nullable
                 @Override
