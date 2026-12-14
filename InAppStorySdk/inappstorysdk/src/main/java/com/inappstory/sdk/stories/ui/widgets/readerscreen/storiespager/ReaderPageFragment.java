@@ -339,17 +339,6 @@ public class ReaderPageFragment extends Fragment {
             });
     }
 
-    public void showLoader() {
-        new Handler(Looper.getMainLooper()).post(new Runnable() {
-            @Override
-            public void run() {
-                if (loaderContainer == null) return;
-                refresh.setVisibility(View.GONE);
-                loader.setVisibility(View.VISIBLE);
-            }
-        });
-    }
-
     public void showLoaderContainer() {
         new Handler(Looper.getMainLooper()).post(new Runnable() {
             @Override

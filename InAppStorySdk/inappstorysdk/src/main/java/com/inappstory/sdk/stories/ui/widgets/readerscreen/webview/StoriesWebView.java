@@ -28,6 +28,7 @@ import com.inappstory.sdk.core.ui.screens.IReaderSlideViewModel;
 import com.inappstory.sdk.network.JsonParser;
 import com.inappstory.sdk.stories.ui.views.IASWebView;
 import com.inappstory.sdk.stories.ui.views.IASWebViewClient;
+import com.inappstory.sdk.stories.ui.views.IASWebViewPathConvert;
 import com.inappstory.sdk.stories.ui.widgets.readerscreen.storiespager.ReaderPager;
 import com.inappstory.sdk.stories.ui.widgets.readerscreen.storiespager.ContentViewInteractor;
 import com.inappstory.sdk.stories.ui.widgets.readerscreen.storiespager.StoriesViewManager;
@@ -149,9 +150,10 @@ public class StoriesWebView extends IASWebView implements ContentViewInteractor 
 
     @Override
     public void loadSlide(String content) {
+        String convertedContent = IASWebViewPathConvert.convertFilePaths(getContext(), content);
         loadDataWithBaseURL(
-                "file:///data/",
-                content,
+                "https://ias.local/",
+                convertedContent,
                 "text/html; charset=utf-8",
                 "UTF-8",
                 null
@@ -412,7 +414,7 @@ public class StoriesWebView extends IASWebView implements ContentViewInteractor 
                             getManager(),
                             getManager().core()
                     ), "Android");
-            setWebViewClient(new IASWebViewClient());
+            setWebViewClient(new IASWebViewClient(getContext()));
             setWebChromeClient(new WebChromeClient() {
                 @Nullable
                 @Override

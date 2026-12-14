@@ -1,6 +1,5 @@
 package com.inappstory.sdk.game.cache;
 
-import android.util.Log;
 
 import com.inappstory.sdk.core.IASCore;
 import com.inappstory.sdk.game.utils.GameConstants;
