@@ -35,8 +35,6 @@ public class IASWebViewClient extends WebViewClient {
 
     public Set<String> allowedPaths = new HashSet<>();
 
-    // Домен для WebViewAssetLoader.
-    // В HTML нужно будет использовать https://ias.local/ вместо file:// или http://file-assets
     private static final String ASSET_DOMAIN = "ias.local";
 
     private final WebViewAssetLoader assetLoader;
