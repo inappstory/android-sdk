@@ -162,7 +162,8 @@ public class StoriesWebView extends IASWebView implements ContentViewInteractor 
 
     @Override
     public void replaceSlide(String newContent) {
-        evaluateJavascript("(function(){show_slide(\"" + newContent + "\");})()", null);
+        String convertedContent = IASWebViewPathConvert.convertFilePaths(getContext(), newContent);
+        evaluateJavascript("(function(){show_slide(\"" + convertedContent + "\");})()", null);
         logMethod("show_slide");
     }
 
