@@ -98,8 +98,8 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
             downloadLog.sendResponseLog();
             if (result != null) {
                 if (vodDownloader.putBytesToFile(rangeStart, result.second, filePath)) {
-                    vodJournalItem.addPart(rangeStart, rangeEnd);
                     vodJournalItem.setFullSize(result.first.length());
+                    vodJournalItem.addPart(rangeStart, rangeEnd);
                     vodCacheJournal.putItem(vodJournalItem);
                     long size = vodJournalItem.getDownloadedSize();
 

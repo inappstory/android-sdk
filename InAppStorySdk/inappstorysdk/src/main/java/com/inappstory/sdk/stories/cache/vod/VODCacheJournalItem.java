@@ -6,7 +6,7 @@ import java.util.List;
 
 public class VODCacheJournalItem {
     boolean full() {
-        return fullSize == downloadedSize;
+        return fullSize > 0 && fullSize == downloadedSize;
     }
 
     String sha1;
