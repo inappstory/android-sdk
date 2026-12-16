@@ -24,6 +24,8 @@ import com.inappstory.sdk.R;
 import com.inappstory.sdk.banners.BannerPlaceLoadCallback;
 import com.inappstory.sdk.banners.IBannerHideCallback;
 import com.inappstory.sdk.banners.ICustomBannerPlaceholder;
+import com.inappstory.sdk.banners.UpdateBannerItemsData;
+import com.inappstory.sdk.banners.UpdateBannerItemsType;
 import com.inappstory.sdk.banners.ui.IBannersWidget;
 import com.inappstory.sdk.banners.ui.banner.BannerView;
 import com.inappstory.sdk.core.IASCore;
@@ -39,6 +41,7 @@ import com.inappstory.sdk.core.banners.ICustomBannerListAppearance;
 import com.inappstory.sdk.core.banners.InnerBannerPlaceLoadCallback;
 import com.inappstory.sdk.core.data.IBanner;
 import com.inappstory.sdk.banners.BannerData;
+import com.inappstory.sdk.inappmessage.domain.stedata.STETypeAndData;
 import com.inappstory.sdk.stories.utils.Observer;
 import com.inappstory.sdk.stories.utils.Sizes;
 
@@ -300,6 +303,65 @@ public class BannerList extends RecyclerView implements Observer<BannerListState
         initAttrs(context, attrs);
     }
 
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (bannerListViewModel != null)
+            bannerListViewModel.singleTimeEvents().subscribeAndGetValue(steObserver);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (bannerListViewModel != null)
+            bannerListViewModel.singleTimeEvents().unsubscribe(steObserver);
+    }
+
+
+    Observer<STETypeAndData> steObserver = new Observer<STETypeAndData>() {
+        @Override
+        public void onUpdate(STETypeAndData newValue) {
+            if (newValue == null) return;
+            new Handler(Looper.getMainLooper()).post(new Runnable() {
+                @Override
+                public void run() {
+                    switch (newValue.type()) {
+                        case REMOVE_BANNER:
+                            UpdateBannerItemsData data = (UpdateBannerItemsData) newValue.data();
+
+                            if (data.type() == UpdateBannerItemsType.REMOVE) {
+                                int bannerId = data.id();
+                                IBanner removedData = null;
+                                for (IBanner bannerData : data.items()) {
+                                    if (bannerData.id() == bannerId) {
+                                        removedData = bannerData;
+                                        break;
+                                    }
+                                }
+                                if (removedData != null) {
+                                    BannerListAdapter adapter = (BannerListAdapter) getAdapter();
+                                    if (adapter != null) {
+                                        adapter.removeItemAt(data.items().indexOf(removedData));
+                                    }
+                                    if (bannerHideCallback != null)
+                                        bannerHideCallback.bannerIsHidden(
+                                                new BannerData(
+                                                        removedData,
+                                                        placeId
+                                                ),
+                                                -1
+                                        );
+                                }
+                            }
+                            break;
+                    }
+                }
+            });
+
+        }
+    };
+
+
     final IBannerPlaceLoadCallback internalBannerPlaceLoadCallback = new InnerBannerPlaceLoadCallback() {
         @Override
         public void bannerPlaceLoaded(List<IBanner> banners) {
@@ -363,10 +425,14 @@ public class BannerList extends RecyclerView implements Observer<BannerListState
         this.bannerPlaceLoadCallback = bannerPlaceLoadCallback;
     }
 
-    @Override
-    public void bannerHideCallback(IBannerHideCallback removeCallback) {
+    private IBannerHideCallback bannerHideCallback = null;
 
+
+    @Override
+    public void bannerHideCallback(IBannerHideCallback bannerHideCallback) {
+        this.bannerHideCallback = bannerHideCallback;
     }
+
 
     public void reloadBanners() {
         loadBanners(true);
