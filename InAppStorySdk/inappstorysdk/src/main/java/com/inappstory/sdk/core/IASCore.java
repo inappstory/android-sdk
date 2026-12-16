@@ -80,6 +80,7 @@ public interface IASCore {
     IASLayoutHolder layoutHolder();
     CancellationTokenPool cancellationTokenPool();
     String buildHash();
+    String webViewVersion();
     AssetUrlsExtractor assetUrlsExtractor();
     LogSaver logSaver();
 }

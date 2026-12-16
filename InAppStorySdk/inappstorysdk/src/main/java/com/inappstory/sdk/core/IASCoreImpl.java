@@ -1,6 +1,7 @@
 package com.inappstory.sdk.core;
 
 import android.content.Context;
+import android.content.pm.PackageInfo;
 
 import com.inappstory.sdk.AppearanceManager;
 import com.inappstory.sdk.BuildConfig;
@@ -66,6 +67,7 @@ import com.inappstory.sdk.utils.AcceleratorUtils;
 import com.inappstory.sdk.utils.IAcceleratorUtils;
 import com.inappstory.sdk.utils.IVibrateUtils;
 import com.inappstory.sdk.utils.VibrateUtils;
+import com.inappstory.sdk.utils.WebViewUtils;
 
 public class IASCoreImpl implements IASCore {
     private AppearanceManager commonAppearance = null;
@@ -105,6 +107,7 @@ public class IASCoreImpl implements IASCore {
     private final AssetUrlsExtractor assetUrlsExtractor;
     private final IASLayoutHolder layoutHolder;
     private final LogSaver logSaver;
+    private final String webViewVersion;
 
     public IASCoreImpl(Context context) {
         this.context = context;
@@ -143,10 +146,19 @@ public class IASCoreImpl implements IASCore {
         projectSettings = new IASProjectSettingsImpl(this);
         assetUrlsExtractor = new AssetUrlsExtractor(this);
         layoutHolder = new IASLayoutHolderImpl(this);
+        webViewVersion = getWebViewVersion();
         Thread.setDefaultUncaughtExceptionHandler(new IASExceptionHandler(this));
         externalUtilsAPI.init();
     }
 
+    private String getWebViewVersion() {
+        PackageInfo pi = WebViewUtils.getCheckableWebViewPI(this);
+        if (pi == null) pi = WebViewUtils.getUncheckableWebViewPI(this);
+        if (pi != null) {
+            return pi.packageName + " (" + pi.versionName + ")";
+        }
+        return  "Unknown WebView (0)";
+    }
 
     @Override
     public AppearanceManager commonAppearance() {
@@ -341,6 +353,11 @@ public class IASCoreImpl implements IASCore {
     @Override
     public String buildHash() {
         return BuildConfig.GIT_HASH;
+    }
+
+    @Override
+    public String webViewVersion() {
+        return webViewVersion;
     }
 
     @Override

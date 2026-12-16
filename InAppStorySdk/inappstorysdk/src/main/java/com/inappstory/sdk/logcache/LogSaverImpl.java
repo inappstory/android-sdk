@@ -2,6 +2,7 @@ package com.inappstory.sdk.logcache;
 
 import android.util.Log;
 
+import com.inappstory.sdk.LoggerTags;
 import com.inappstory.sdk.core.IASCore;
 import com.inappstory.sdk.core.api.impl.IASSettingsImpl;
 
@@ -47,6 +48,10 @@ public class LogSaverImpl implements LogSaver {
         this.filename = System.currentTimeMillis() + "";
     }
 
+    private String getWebViewSubstring(String tag) {
+        if (!LoggerTags.isWebViewLogTag(tag)) return "";
+        return "\t" + "WebView: " + core.webViewVersion() + "\t";
+    }
 
     @Override
     public void saveLog(String tag, String type, String message) {
@@ -60,18 +65,13 @@ public class LogSaverImpl implements LogSaver {
                     long ms = System.currentTimeMillis();
                     SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
                     fOut.write(
-                            settings.userId() +
-                                    "\t\t" +
-                                    settings.deviceId() +
-                                    "\t\t" +
-                                    sdf.format(new Date(ms)) +
-                                    "\t\t" +
-                                    type +
-                                    "\t\t" +
-                                    tag +
-                                    "\t\t" +
-                                    message
-                                    + "\n\n"
+                            settings.userId() + "\t" +
+                                    "\t" + settings.deviceId() + "\t" +
+                                    "\t" + sdf.format(new Date(ms)) + "\t" +
+                                    "\t" + type + "\t" +
+                                    "\t" + tag + "\t" +
+                                    getWebViewSubstring(tag) +
+                                    "\t" + message + "\n\n"
                     );
                     fOut.close();
                 } catch (IOException e) {
@@ -85,7 +85,7 @@ public class LogSaverImpl implements LogSaver {
         if (files != null) {
             for (File file : files) {
                 String simpleFName = file.getName().replaceFirst("[.][^.]+$", "");
-                if (System.currentTimeMillis() - Long.parseLong(simpleFName) > 168*3600000) {
+                if (System.currentTimeMillis() - Long.parseLong(simpleFName) > 168 * 3600000) {
                     file.delete();
                 }
             }
