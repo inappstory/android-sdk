@@ -81,6 +81,7 @@ public interface IASCore {
     IASLayoutHolder layoutHolder();
     CancellationTokenPool cancellationTokenPool();
     String buildHash();
+    String webViewVersion();
     IShowInputDialog showInputDialog();
     AssetUrlsExtractor assetUrlsExtractor();
     LogSaver logSaver();

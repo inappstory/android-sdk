@@ -402,7 +402,8 @@ public class IASBannersImpl implements IASBanners {
             );
         } else {
             IBannersWidgetViewModel placeViewModel = core.widgetViewModels().bannerPlaceViewModels().get(uniqueId);
-            if (placeViewModel != null && placeViewModel.placeId().equals(placeId))
+            if (placeViewModel != null && placeViewModel.placeId() != null &&
+                    Objects.equals(placeViewModel.placeId(), placeId))
                 bannerPlaceViewModels.add(
                         placeViewModel
                 );
