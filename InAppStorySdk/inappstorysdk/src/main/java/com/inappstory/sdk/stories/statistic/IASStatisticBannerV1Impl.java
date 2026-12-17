@@ -213,7 +213,7 @@ public class IASStatisticBannerV1Impl implements IASStatisticBannerV1 {
             long duration,
             String iterationId
     ) {
-        if (disabled) return;
+        if (disabled || 1 == 1) return;
         String eventId = UUID.randomUUID().toString();
         BannerStatisticV1Task task = new BannerStatisticV1Task();
         task.bannerId = bannerId;

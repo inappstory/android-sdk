@@ -17,4 +17,24 @@ public class LoggerTags {
     public final static String IAS_BANNER_JS_CALL = "IAS_SDK_CallJS_Banner";
     public final static String IAS_BANNER_CONSOLE = "IAS_SDK_Console_Banner";
     public final static String IAS_NETWORK = "IAS_SDK_Network";
+
+    public static boolean isWebViewLogTag(String tag) {
+        switch (tag) {
+            case IAS_STORY_JS:
+            case IAS_STORY_JS_CALL:
+            case IAS_STORY_CONSOLE:
+            case IAS_GAME_JS:
+            case IAS_GAME_JS_CALL:
+            case IAS_GAME_CONSOLE:
+            case IAS_IAM_JS:
+            case IAS_IAM_JS_CALL:
+            case IAS_IAM_CONSOLE:
+            case IAS_BANNER_JS:
+            case IAS_BANNER_JS_CALL:
+            case IAS_BANNER_CONSOLE:
+                return true;
+            default:
+                return false;
+        }
+    }
 }

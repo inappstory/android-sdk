@@ -14,8 +14,11 @@ import com.inappstory.sdk.banners.ui.banner.BannerView;
 import com.inappstory.sdk.core.IASCore;
 import com.inappstory.sdk.core.UseIASCoreCallback;
 import com.inappstory.sdk.core.banners.BannerDownloadManager;
+import com.inappstory.sdk.core.banners.BannerPlaceViewModelsHolder;
 import com.inappstory.sdk.core.banners.IBannerPlaceLoadCallback;
 import com.inappstory.sdk.core.banners.IBannerViewModel;
+import com.inappstory.sdk.core.banners.IBannerWidgetState;
+import com.inappstory.sdk.core.banners.IBannersWidgetViewModel;
 import com.inappstory.sdk.core.data.IBanner;
 
 import java.util.ArrayList;
@@ -56,7 +59,7 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
     public boolean removeItemAt(int index) {
         if (index >= 0 && index < getItemCount()) {
             banners.remove(index);
-            notifyItemRemoved(index);
+            notifyDataSetChanged();
             return true;
         }
         return false;
@@ -74,7 +77,7 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
     public BannerViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.cs_banner_list_item, parent, false);
-        return new BannerViewHolder(view, banners.get(viewType));
+        return new BannerViewHolder(view);
     }
 
 
@@ -125,16 +128,7 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull BannerViewHolder holder, int position) {
-        BannerView bannerView = holder.bannerView;
-        bannerView.setListLoadCallback(listLoadCallback);
-        bannerView.setLoadingPlaceholder(bannerPlaceholderCreator.onCreate(bannerView.getContext()));
-        bannerView.setBannerRadius(bannerRadius);
-        String tag = "banner_" + position;
-        bannerView.setTag(tag);
-        IBanner banner = holder.banner();
-        if (banner == null) return;
-        bannerView.setBannerBackground(banner.bannerAppearance().backgroundDrawable());
-       // bannerView.setSize(itemWidth, banner.bannerAppearance().singleBannerAspectRatio(), true);
+        IBanner banner = banners.get(position);
         final int bannerId = banner.id();
         final IBannerViewModel bannerViewModel = core
                 .widgetViewModels()
@@ -146,7 +140,17 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
                         bannerId,
                         position
                 );
+
         bannerViewModel.iterationId(iterationId);
+        holder.bind(banner, position);
+        BannerView bannerView = holder.bannerView;
+        if (!bannerView.hasWebView()) {
+            bannerInitFailed();
+            return;
+        }
+        bannerView.setListLoadCallback(listLoadCallback);
+        bannerView.setLoadingPlaceholder(bannerPlaceholderCreator.onCreate(bannerView.getContext()));
+        bannerView.setBannerRadius(bannerRadius);
         bannerView.viewModel(
                 bannerViewModel
         );
@@ -160,9 +164,28 @@ public class BannerListAdapter extends RecyclerView.Adapter<BannerViewHolder> {
         });
     }
 
+    private void bannerInitFailed() {
+        InAppStoryManager.useCore(new UseIASCoreCallback() {
+            @Override
+            public void use(@NonNull IASCore core) {
+                BannerPlaceViewModelsHolder holder = core
+                        .widgetViewModels()
+                        .bannerPlaceViewModels();
+                IBannersWidgetViewModel bannersWidgetViewModel =
+                        holder.get(
+                                uniqueId
+                        );
+                final IBannerWidgetState widgetState =
+                        bannersWidgetViewModel.getCurrentBannerPlaceState().copy().items(new ArrayList<>());
+                bannersWidgetViewModel.updateState(
+                        widgetState
+                );
+            }
+        });
+    }
+
     @Override
     public int getItemCount() {
-        if (banners != null) return banners.size();
-        return 0;
+        return banners.size();
     }
 }

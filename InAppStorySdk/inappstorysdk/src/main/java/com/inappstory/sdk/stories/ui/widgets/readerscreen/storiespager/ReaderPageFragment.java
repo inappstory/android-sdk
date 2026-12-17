@@ -232,12 +232,6 @@ public class ReaderPageFragment extends Fragment {
     private void setOffsets(View view) {
         Context context = view.getContext();
         if (!Sizes.isTablet(context)) {
-            view.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
-                @Override
-                public void onLayoutChange(View v, int left, int top, int right, int bottom, int oldLeft, int oldTop, int oldRight, int oldBottom) {
-                    //Log.e("ScreenSizes", "View " + v.getTop() + " " + v.getBottom());
-                }
-            });
 
             if (blackTop != null) {
                 Point screenSize;

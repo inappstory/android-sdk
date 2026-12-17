@@ -1,6 +1,7 @@
 package com.inappstory.sdk.core;
 
 import android.content.Context;
+import android.content.pm.PackageInfo;
 
 import com.inappstory.sdk.AppearanceManager;
 import com.inappstory.sdk.BuildConfig;
@@ -68,6 +69,7 @@ import com.inappstory.sdk.utils.AcceleratorUtils;
 import com.inappstory.sdk.utils.IAcceleratorUtils;
 import com.inappstory.sdk.utils.IVibrateUtils;
 import com.inappstory.sdk.utils.VibrateUtils;
+import com.inappstory.sdk.utils.WebViewUtils;
 
 public class IASCoreImpl implements IASCore {
     private AppearanceManager commonAppearance = null;
@@ -106,6 +108,7 @@ public class IASCoreImpl implements IASCore {
     private final CancellationTokenPool cancellationTokenPool;
     private final AssetUrlsExtractor assetUrlsExtractor;
     private final IASLayoutHolder layoutHolder;
+    private final String webViewVersion;
     private final LogSaver logSaver;
     private IShowInputDialog showInputDialog;
 
@@ -147,8 +150,23 @@ public class IASCoreImpl implements IASCore {
         assetUrlsExtractor = new AssetUrlsExtractor(this);
         showInputDialog = new DefaultShowInputDialog();
         layoutHolder = new IASLayoutHolderImpl(this);
+        webViewVersion = getWebViewVersion();
         Thread.setDefaultUncaughtExceptionHandler(new IASExceptionHandler(this));
         externalUtilsAPI.init();
+    }
+
+    private String getWebViewVersion() {
+        PackageInfo pi = WebViewUtils.getCheckableWebViewPI(this);
+        if (pi == null) pi = WebViewUtils.getUncheckableWebViewPI(this);
+        if (pi != null) {
+            return pi.packageName + " (" + pi.versionName + ")";
+        }
+        return  "Unknown WebView (0)";
+    }
+
+    @Override
+    public String webViewVersion() {
+        return webViewVersion;
     }
 
     @Override

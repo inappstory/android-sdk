@@ -25,6 +25,7 @@ import com.inappstory.sdk.stories.api.models.ImagePlaceholderType;
 import com.inappstory.sdk.stories.api.models.ImagePlaceholderValue;
 import com.inappstory.sdk.core.network.content.models.SessionAsset;
 import com.inappstory.sdk.stories.cache.usecases.SessionAssetLocalUseCase;
+import com.inappstory.sdk.stories.ui.views.IASWebViewPathConvert;
 import com.inappstory.sdk.utils.FilePathCacheGenerator;
 import com.inappstory.sdk.utils.FilePathCacheType;
 import com.inappstory.sdk.utils.StringsUtils;
@@ -60,9 +61,16 @@ public class WebPageConverter {
             if (file != null && file.exists() && file.length() > 0) {
                 resource = "file://" + file.getAbsolutePath();
             } else if (forced) {
-                resource = "file://" + new FilePathCacheGenerator(object.getUrl(), core, FilePathCacheType.STORY_RESOURCE).generate();
+                resource = "file://" + new FilePathCacheGenerator(
+                        object.getUrl(),
+                        core,
+                        FilePathCacheType.STORY_RESOURCE
+                ).generate();
             }
-            innerWebData = innerWebData.replace(resourceKey, resource);
+            innerWebData = innerWebData.replace(
+                    resourceKey,
+                    IASWebViewPathConvert.convertFilePaths(core.appContext(), resource)
+            );
         }
         return innerWebData;
     }

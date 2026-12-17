@@ -27,14 +27,12 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
     private final String url;
     private final long rangeStart;
     private final long rangeEnd;
-    private final boolean fromCaching;
 
 
     public StoryVODResourceFileUseCase(
             IASCore core,
             String url,
             String uniqueKey,
-            boolean fromCaching,
             long rangeStart,
             long rangeEnd
     ) {
@@ -42,7 +40,6 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
         this.url = url;
         this.uniqueKey = uniqueKey;
         this.rangeStart = rangeStart;
-        this.fromCaching = fromCaching;
         this.rangeEnd = rangeEnd;
         this.filePath = new FilePathCacheGenerator(
                 url,
@@ -75,7 +72,6 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
                     ),
                     fileState.file.getAbsolutePath()
             );
-            Log.e("VOD_Video_part", url + " " + this.fromCaching + " local " + rangeStart + " " + rangeEnd);
 
             if (result != null) {
                 downloadLog.generateResponseLog(true, filePath);
@@ -94,7 +90,6 @@ public class StoryVODResourceFileUseCase extends GetCacheFileUseCase<StoryVODRes
         try {
             downloadLog.sendRequestLog();
             downloadLog.generateResponseLog(false, filePath);
-            Log.e("VOD_Video_part", url + " " + this.fromCaching + " load " + rangeStart + " " + rangeEnd);
 
 
             result =

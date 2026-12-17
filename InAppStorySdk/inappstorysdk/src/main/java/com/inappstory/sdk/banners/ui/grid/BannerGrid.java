@@ -21,6 +21,7 @@ import com.inappstory.sdk.banners.IBannerHideCallback;
 import com.inappstory.sdk.banners.UpdateBannerItemsData;
 import com.inappstory.sdk.banners.UpdateBannerItemsType;
 import com.inappstory.sdk.banners.ui.IBannersWidget;
+import com.inappstory.sdk.banners.ui.banner.BannerInit;
 import com.inappstory.sdk.banners.ui.banner.BannerView;
 import com.inappstory.sdk.core.IASCore;
 import com.inappstory.sdk.core.UseIASCoreCallback;
@@ -28,11 +29,11 @@ import com.inappstory.sdk.core.banners.BannerDownloadManager;
 import com.inappstory.sdk.core.banners.BannerListState;
 import com.inappstory.sdk.core.banners.BannerListViewModel;
 import com.inappstory.sdk.core.banners.BannerPlaceViewModelsHolder;
-import com.inappstory.sdk.core.banners.BannerViewModel;
 import com.inappstory.sdk.core.banners.BannerWidgetViewModelType;
 import com.inappstory.sdk.core.banners.BannersWidgetLoadStates;
 import com.inappstory.sdk.core.banners.IBannerPlaceLoadCallback;
 import com.inappstory.sdk.core.banners.IBannerViewModel;
+import com.inappstory.sdk.core.banners.IBannerWidgetState;
 import com.inappstory.sdk.core.banners.IBannersWidgetViewModel;
 import com.inappstory.sdk.core.banners.ICustomBannerGridAppearance;
 import com.inappstory.sdk.core.banners.InnerBannerPlaceLoadCallback;
@@ -258,7 +259,6 @@ public class BannerGrid extends IasDynamicGridLayout implements Observer<BannerL
     private void init(Context context) {
 
 
-
         InAppStoryManager.useCore(new UseIASCoreCallback() {
             @Override
             public void use(@NonNull IASCore core) {
@@ -325,7 +325,15 @@ public class BannerGrid extends IasDynamicGridLayout implements Observer<BannerL
                     public View createView(ViewGroup parent, int position) {
                         IBanner banner = banners.get(position);
 
-                        BannerView bannerView = new BannerView(parent.getContext());
+                        BannerView bannerView = new BannerView(parent.getContext(),
+                                new BannerInit() {
+                                    @Override
+                                    public void onInitResult(boolean initSuccess) {
+                                        if (!initSuccess)
+                                            bannerInitFailed();
+                                    }
+                                }
+                        );
                         IBannerViewModel bannerViewModel = bannerGridViewModel.getBannerViewModel(
                                 banner.id(),
                                 position
@@ -367,6 +375,26 @@ public class BannerGrid extends IasDynamicGridLayout implements Observer<BannerL
                     }
                 }
         );
+    }
+
+    private void bannerInitFailed() {
+        InAppStoryManager.useCore(new UseIASCoreCallback() {
+            @Override
+            public void use(@NonNull IASCore core) {
+                BannerPlaceViewModelsHolder holder = core
+                        .widgetViewModels()
+                        .bannerPlaceViewModels();
+                IBannersWidgetViewModel bannersWidgetViewModel =
+                        holder.get(
+                                uniqueId()
+                        );
+                final IBannerWidgetState widgetState =
+                        bannersWidgetViewModel.getCurrentBannerPlaceState().copy().items(new ArrayList<>());
+                bannersWidgetViewModel.updateState(
+                        widgetState
+                );
+            }
+        });
     }
 
     private LoopedExecutor executorService = null;

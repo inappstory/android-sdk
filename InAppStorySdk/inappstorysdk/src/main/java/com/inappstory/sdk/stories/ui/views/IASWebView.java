@@ -105,8 +105,7 @@ public class IASWebView extends WebView implements NestedScrollingChild {
         getSettings().setTextZoom(100);
         getSettings().setAllowContentAccess(true);
         getSettings().setAllowFileAccess(true);
-        //  getSettings().setAllowFileAccessFromFileURLs(true);
-        //  getSettings().setAllowUniversalAccessFromFileURLs(true);
+        getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             getSettings().setOffscreenPreRaster(true);
         }

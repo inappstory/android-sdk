@@ -16,21 +16,28 @@ public class BannerViewHolder extends RecyclerView.ViewHolder {
     public BannerView bannerView;
     public int index;
 
-    private final IBanner banner;
+    private IBanner banner;
 
     public IBanner banner() {
         return banner;
     }
 
-    public BannerViewHolder(@NonNull View itemView, IBanner banner) {
+    public BannerViewHolder(@NonNull View itemView) {
         super(itemView);
-        this.banner = banner;
         bannerView = itemView.findViewById(R.id.bannerView);
+
+    }
+
+    public void bind(IBanner banner, int position) {
+        this.banner = banner;
+        String tag = "banner_" + position;
+        bannerView.setTag(tag);
         ConstraintLayout.LayoutParams layoutParams = (ConstraintLayout.LayoutParams) bannerView.getLayoutParams();
         layoutParams.dimensionRatio = String.format(Locale.US, "%.0f:100",
                 banner.bannerAppearance().singleBannerAspectRatio() * 100
         );
+        bannerView.setBannerBackground(banner.bannerAppearance().backgroundDrawable());
+        bannerView.requestLayout();
     }
-
 
 }

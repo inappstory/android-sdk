@@ -41,13 +41,6 @@ public class ScreensHolder implements IScreensHolder {
     }
 
     public boolean hasActiveScreen() {
-        Log.e("IAMCloseTest",
-                storyScreenHolder.isOpened() + " "
-                        + storyScreenHolder.isLaunchProcessStarted() + " "
-                        + storyScreenHolder.isOpened() + " "
-                        + gameScreenHolder.isLaunchProcessStarted() + " "
-                        + storyScreenHolder.isOpened() + " "
-                        + IAMScreenHolder.isLaunchProcessStarted() + " ");
         return storyScreenHolder.isOpened() || storyScreenHolder.isLaunchProcessStarted() ||
                 gameScreenHolder.isOpened() || gameScreenHolder.isLaunchProcessStarted() ||
                 IAMScreenHolder.isOpened() || IAMScreenHolder.isLaunchProcessStarted();

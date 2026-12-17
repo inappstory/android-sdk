@@ -98,6 +98,7 @@ import com.inappstory.sdk.stories.api.models.CachedSessionData;
 import com.inappstory.sdk.stories.api.models.callbacks.OpenSessionCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ContentData;
 import com.inappstory.sdk.inappmessage.InAppMessageData;
+import com.inappstory.sdk.stories.ui.views.IASWebViewPathConvert;
 import com.inappstory.sdk.stories.ui.widgets.TouchFrameLayout;
 import com.inappstory.sdk.utils.IAcceleratorSubscriber;
 import com.inappstory.sdk.utils.MDStringModel;
@@ -346,16 +347,7 @@ public class GameReaderContentFragment extends Fragment implements OverlapFragme
                                                     .contentLoader()
                                                     .gameCacheManager()
                                                     .getCurrentFilePathAndContent();
-                                    if (webView != null)
-                                        webView.loadDataWithBaseURL(
-                                                filePathAndContent.getFilePath(),
-                                                webView.setDir(
-                                                        filePathAndContent.getFileContent(),
-                                                        currentLayoutDirectionString
-                                                ),
-                                                "text/html; charset=utf-8", "UTF-8",
-                                                null
-                                        );
+                                    loadDataToWebView(filePathAndContent);
                                 }
                             }, 200);
                         }
@@ -858,7 +850,7 @@ public class GameReaderContentFragment extends Fragment implements OverlapFragme
             return;
         }
         final ContentData dataModel = getStoryDataModel();
-        webViewClient = new IASWebViewClient();
+        webViewClient = new IASWebViewClient(getContext());
         webView.setWebViewClient(webViewClient);
         webView.setWebChromeClient(new WebChromeClient() {
 
@@ -944,6 +936,25 @@ public class GameReaderContentFragment extends Fragment implements OverlapFragme
                 ),
                 "Android"
         );
+    }
+
+    private void loadDataToWebView(FilePathAndContent result) {
+        if (webView != null)
+            webView.loadDataWithBaseURL(
+                    IASWebViewPathConvert.convertFilePaths(
+                            getContext(),
+                            result.getFilePath()
+                    ),
+                    IASWebViewPathConvert.convertFilePaths(
+                            getContext(),
+                            webView.setDir(
+                                    result.getFileContent(),
+                                    currentLayoutDirectionString
+                            )
+                    ),
+                    "text/html; charset=utf-8", "UTF-8",
+                    null
+            );
     }
 
     void showLoaders(final IASWebView oldWebView, final IASCore core) {
@@ -1364,14 +1375,7 @@ public class GameReaderContentFragment extends Fragment implements OverlapFragme
                                             initWithEmpty = false;
                                         }
                                         progressLoader.setIndeterminate(true);
-                                        webView.loadDataWithBaseURL(
-                                                result.getFilePath(),
-                                                webView.setDir(
-                                                        result.getFileContent(),
-                                                        currentLayoutDirectionString
-                                                ),
-                                                "text/html; charset=utf-8", "UTF-8",
-                                                null);
+                                        loadDataToWebView(result);
                                     }
                                 });
                             }
