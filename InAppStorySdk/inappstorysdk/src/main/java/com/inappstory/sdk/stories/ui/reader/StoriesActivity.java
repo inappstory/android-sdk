@@ -163,7 +163,7 @@ public class StoriesActivity extends IASActivity implements BaseStoryScreen, Sho
                 ((IOpenStoriesReader) core
                         .screensManager()
                         .getOpenReader(ScreenType.STORY))
-                        .onHideStatusBar(StoriesActivity.this);
+                        .onShowInFullscreen(StoriesActivity.this);
             }
         });
 
@@ -595,7 +595,6 @@ public class StoriesActivity extends IASActivity implements BaseStoryScreen, Sho
 
 
     private void setStoriesFragment() {
-
 
         if (storiesContentFragment != null) {
             try {

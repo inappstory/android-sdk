@@ -66,6 +66,7 @@ public class StoriesLoaderFragment extends Fragment {
         if (story == null) return;
         storyId = story.id();
         ButtonsPanel buttonsPanel = view.findViewById(R.id.ias_buttons_panel);
+        View aboveButtonsPanel = view.findViewById(R.id.ias_above_buttons_panel);
         View closeButton = view.findViewById(R.id.ias_close_button);
         int mirrorScale = 1 - 2 * mirrored;
         closeButton.setScaleX(mirrorScale);
@@ -110,7 +111,6 @@ public class StoriesLoaderFragment extends Fragment {
         }
         setOffsets(view);
     }
-
 
     private boolean isFullscreenStory() {
         Bundle arguments = getArguments();
@@ -176,7 +176,6 @@ public class StoriesLoaderFragment extends Fragment {
     private int getPanelHeight(Context context) {
         return Sizes.dpToPxExt(60, context);
     }
-
 
     void bindViews(View view) {
         View timeline = view.findViewById(R.id.ias_timeline);
@@ -244,6 +243,7 @@ public class StoriesLoaderFragment extends Fragment {
                     break;
             }
             close.setLayoutParams(layoutParams);
+            close.setVisibility(View.VISIBLE);
         } catch (Exception e) {
             InAppStoryManager.handleException(e);
         }
@@ -317,13 +317,13 @@ public class StoriesLoaderFragment extends Fragment {
         return res;
     }
 
+
     @Override
     public void onDestroyView() {
 
         super.onDestroyView();
 
     }
-
 
     private BaseStoryScreen getStoriesReader() {
         BaseStoryScreen screen = null;
