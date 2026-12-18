@@ -35,7 +35,7 @@ public class LayoutUseCase extends GetCacheFileUseCase<Void> {
         super(core);
         this.useCaseCallback = useCaseCallback;
         this.uniqueKey = StringsUtils.md5(
-                "ias_content_layout_" + core.projectSettingsAPI().apiKey()
+                "f_ias_content_layout_" + core.projectSettingsAPI().apiKey()
         );
         this.timestamp = timestamp;
         this.filePath = new FilePathCacheGenerator(
