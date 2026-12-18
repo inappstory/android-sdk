@@ -1673,9 +1673,9 @@ public class GameReaderContentFragment extends Fragment implements OverlapFragme
                 }
 
 
+                LinearLayout.LayoutParams topLp = (LinearLayout.LayoutParams) blackTop.getLayoutParams();
+                LinearLayout.LayoutParams bottomLp = (LinearLayout.LayoutParams) blackBottom.getLayoutParams();
                 if (!isFullscreen) {
-                    LinearLayout.LayoutParams topLp = (LinearLayout.LayoutParams) blackTop.getLayoutParams();
-                    LinearLayout.LayoutParams bottomLp = (LinearLayout.LayoutParams) blackBottom.getLayoutParams();
                     if (location[1] < topInsetOffset) {
                         topLp.height = topInsetOffset - location[1];
                         buttonLP.topMargin = topInsetOffset - location[1] + Sizes.dpToPxExt(16, getContext());
@@ -1688,15 +1688,17 @@ public class GameReaderContentFragment extends Fragment implements OverlapFragme
                     } else {
                         bottomLp.height = 0;
                     }
-                    blackTop.requestLayout();
-                    blackBottom.requestLayout();
                 } else {
+                    topLp.height = 0;
+                    bottomLp.height = 0;
                     if (location[1] < topInsetOffset) {
                         buttonLP.topMargin = topInsetOffset - location[1] + Sizes.dpToPxExt(16, getContext());
                     } else {
                         buttonLP.topMargin = Sizes.dpToPxExt(16, getContext());
                     }
                 }
+                blackTop.requestLayout();
+                blackBottom.requestLayout();
             }
         } else {
             View gameContainer = getView().findViewById(R.id.gameContainer);

@@ -156,6 +156,7 @@ public class AppearanceManager {
         this.csCustomSecondaryItalicFont = other.csCustomSecondaryItalicFont;
         this.csCustomSecondaryBoldItalicFont = other.csCustomSecondaryBoldItalicFont;
         this.csTimerGradient = other.csTimerGradient;
+        this.csFullscreenBottomGradient = other.csFullscreenBottomGradient;
         this.csReaderRadius = other.csReaderRadius;
         this.csCoverQuality = other.csCoverQuality;
         this.csCloseOnSwipe = other.csCloseOnSwipe;
@@ -250,6 +251,17 @@ public class AppearanceManager {
 
     private boolean csCloseOnSwipe = true;
     private boolean csCloseOnOverscroll = true;
+
+    private StoriesGradientObject csFullscreenBottomGradient = null;
+
+    public AppearanceManager csFullscreenBottomGradient(StoriesGradientObject csFullscreenBottomGradient) {
+        this.csFullscreenBottomGradient = csFullscreenBottomGradient;
+        return AppearanceManager.this;
+    }
+
+    public StoriesGradientObject csFullscreenBottomGradient() {
+        return csFullscreenBottomGradient;
+    }
 
 
     private float getCurrentRatio() {

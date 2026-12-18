@@ -24,6 +24,7 @@ import com.inappstory.sdk.core.api.IASDataSettingsHolder;
 import com.inappstory.sdk.core.banners.BannerJavascriptInterface;
 import com.inappstory.sdk.core.banners.IBannerViewModel;
 import com.inappstory.sdk.core.ui.screens.IReaderSlideViewModel;
+import com.inappstory.sdk.game.reader.SafeAreaInsets;
 import com.inappstory.sdk.network.JsonParser;
 import com.inappstory.sdk.stories.ui.views.IASWebView;
 import com.inappstory.sdk.stories.ui.views.IASWebViewClient;
@@ -153,9 +154,11 @@ public class BannerWebView extends IASWebView implements ContentViewInteractor {
     @Override
     public void loadSlide(String content) {
         if (slideViewModel == null) return;
-        String newContent = IASWebViewPathConvert.convertFilePaths(
+        String newContent = setDir(content, getContext());
+        newContent = setSafeArea(newContent, new SafeAreaInsets());
+        newContent = IASWebViewPathConvert.convertFilePaths(
                 getContext(),
-                setDir(content, getContext())
+                newContent
         );
         loadDataWithBaseURL(
                 "https://ias.local/",

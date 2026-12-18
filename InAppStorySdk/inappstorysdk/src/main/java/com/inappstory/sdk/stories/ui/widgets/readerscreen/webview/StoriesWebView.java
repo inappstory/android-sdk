@@ -25,6 +25,7 @@ import com.inappstory.sdk.core.IASCore;
 import com.inappstory.sdk.core.UseIASCoreCallback;
 import com.inappstory.sdk.core.api.IASDataSettingsHolder;
 import com.inappstory.sdk.core.ui.screens.IReaderSlideViewModel;
+import com.inappstory.sdk.game.reader.SafeAreaInsets;
 import com.inappstory.sdk.network.JsonParser;
 import com.inappstory.sdk.stories.ui.views.IASWebView;
 import com.inappstory.sdk.stories.ui.views.IASWebViewClient;
@@ -176,6 +177,13 @@ public class StoriesWebView extends IASWebView implements ContentViewInteractor 
                 "})()");
 
         logMethod("story_slide_pause");
+    }
+
+    private final SafeAreaInsets insets = new SafeAreaInsets();
+
+    public void setInsets(int top, int bottom) {
+        insets.top = Sizes.pxToDpExt(top, context);
+        insets.bottom = Sizes.pxToDpExt(bottom, context);
     }
 
     public void startSlide(IASCore core) {
@@ -340,8 +348,12 @@ public class StoriesWebView extends IASWebView implements ContentViewInteractor 
         currentPage = replaceData;
         if (!notFirstLoading || replaceData.isEmpty()) {
             notFirstLoading = true;
-            final String modifiedPageAndLayout = setDir(injectUnselectableStyle(firstData),
-                    context != null ? context : getContext()
+            final String modifiedPageAndLayout = setSafeArea(
+                    setDir(
+                            injectUnselectableStyle(firstData),
+                            context != null ? context : getContext()
+                    ),
+                    insets
             );
             new Handler(Looper.getMainLooper()).post(new Runnable() {
                 @Override

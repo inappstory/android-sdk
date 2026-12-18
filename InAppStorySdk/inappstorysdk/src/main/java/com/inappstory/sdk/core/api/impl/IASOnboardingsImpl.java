@@ -237,6 +237,7 @@ public class IASOnboardingsImpl implements IASOnboardings {
         LaunchStoryScreenData launchData = new LaunchStoryScreenData()
                 .feed(feed)
                 .sessionId(sessionId)
+                .startFromFullscreenStory(stories.get(0).fullscreen())
                 .storiesIds(new ArrayList<>(storiesIds))
                 .firstAction(ShowStory.ACTION_OPEN)
                 .sourceType(SourceType.ONBOARDING)

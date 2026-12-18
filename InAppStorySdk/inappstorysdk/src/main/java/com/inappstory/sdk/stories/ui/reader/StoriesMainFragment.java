@@ -32,6 +32,7 @@ import com.inappstory.sdk.core.api.IASCallbackType;
 import com.inappstory.sdk.core.api.IASDataSettingsHolder;
 import com.inappstory.sdk.core.api.IASStatisticStoriesV1;
 import com.inappstory.sdk.core.api.UseIASCallback;
+import com.inappstory.sdk.core.data.IListItemContent;
 import com.inappstory.sdk.core.data.IReaderContent;
 import com.inappstory.sdk.core.ui.screens.ScreenType;
 import com.inappstory.sdk.core.ui.screens.storyreader.BaseStoryScreen;
@@ -380,20 +381,23 @@ public abstract class StoriesMainFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, @Nullable final Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        if (getActivity() == null) {
+        InAppStoryManager inAppStoryManager = InAppStoryManager.getInstance();
+        if (inAppStoryManager == null || getActivity() == null) {
             forceFinish();
             return;
         }
-        InAppStoryManager.useCore(new UseIASCoreCallback() {
-            @Override
-            public void use(@NonNull IASCore core) {
-
-                ((IOpenStoriesReader) core
-                        .screensManager()
-                        .getOpenReader(ScreenType.STORY))
-                        .onHideStatusBar(getActivity());
-            }
-        });
+        IASCore core = inAppStoryManager.iasCore();
+        final IListItemContent story = core.contentHolder().listsContent()
+                .getByIdAndType(
+                        launchData.storiesIds().get(
+                                launchData.listIndex()
+                        ),
+                        launchData.type()
+                );
+        if (story == null) {
+            forceFinish();
+            return;
+        }
         fader = new DraggableElasticLayout.DraggableElasticFader(getActivity()) {
             @Override
             public void onDrag(float elasticOffset, float elasticOffsetPixels, float rawOffset, float rawOffsetPixels) {

@@ -227,7 +227,8 @@ public class SessionManager {
             "multislideIam",
             "productCart",
             "scrollview",
-            "textInputApi"
+            "textInputApi",
+            "fullScreenStory"
     };
 
     private final String FEATURES =

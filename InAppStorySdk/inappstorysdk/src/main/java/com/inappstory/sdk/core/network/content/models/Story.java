@@ -46,6 +46,8 @@ public class Story implements Parcelable, IStory, IContentWithTimeline {
     @SerializedName("video_cover")
     public List<Image> videoUrl;
 
+    @SerializedName("is_full_screen")
+    public boolean isFullscreen;
 
     @SerializedName("payload")
     public HashMap<String, Object> ugcPayload;
@@ -130,6 +132,11 @@ public class Story implements Parcelable, IStory, IContentWithTimeline {
     @Override
     public String title() {
         return title != null ? title : "";
+    }
+
+    @Override
+    public boolean fullscreen() {
+        return isFullscreen;
     }
 
     @Override

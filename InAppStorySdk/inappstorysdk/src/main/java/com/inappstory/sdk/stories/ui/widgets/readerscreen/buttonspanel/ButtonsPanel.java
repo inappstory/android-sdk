@@ -76,6 +76,13 @@ public class ButtonsPanel extends LinearLayout {
         }
     }
 
+    @Override
+    public void setBackgroundColor(int color) {
+        View background = findViewById(R.id.background);
+        if (background != null)
+            background.setBackgroundColor(color);
+    }
+
     public void setButtonsStatus(int likeVal, int favVal) {
         if (likeLayout != null)
             likeInterface.updateState(like, new CustomIconState(likeVal == 1, true));
