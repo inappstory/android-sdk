@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -481,7 +482,22 @@ public class BannerCarousel extends FrameLayout implements Observer<BannerCarous
                                 if (removedData != null) {
                                     BannerPagerAdapter adapter = (BannerPagerAdapter) bannerViewPager.getAdapter();
                                     if (adapter != null && adapter.getCount() > 0) {
+                                        int realCount = adapter.getDataCount();
+                                        int phantomCount = adapter.getCount();
+                                        int skippedCycles = 0;
+                                        int currentInd = 0;
+                                        if (realCount != phantomCount) {
+                                            int ind = bannerViewPager.getCurrentItem();
+                                            skippedCycles = ind / realCount;
+                                            currentInd = ind - skippedCycles * realCount;
+                                            if (realCount > 1) {
+                                                final int newInd = skippedCycles * (realCount - 1) + currentInd;
+                                                bannerViewPager.setCurrentItem(newInd);
+                                            }
+                                        }
+
                                         adapter.removeBanner(removedData);
+
                                     }
                                     if (bannerHideCallback != null)
                                         bannerHideCallback.bannerIsHidden(
@@ -608,6 +624,9 @@ public class BannerCarousel extends FrameLayout implements Observer<BannerCarous
         if (newValue == null || newValue.loadState() == null) return;
         if (bannerCarouselViewModel == null) return;
         if (currentLoadState == BannersWidgetLoadStates.LOADED && newValue.currentIndex() != null) {
+            Log.e("bannerCarouselNav", "ind " +
+                    bannerViewPager.getCurrentItem() + " " +
+                    newValue.currentIndex());
             if (bannerViewPager.getCurrentItem() != newValue.currentIndex()) {
                 bannerViewPager.post(new Runnable() {
                     @Override
