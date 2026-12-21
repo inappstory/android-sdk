@@ -29,6 +29,9 @@ public class SessionResponse {
     public List<SessionAsset> sessionAssets;
     @SerializedName(SessionRequestFields.layoutUpdatedAt)
     public int layoutUpdatedAt;
+    @SerializedName(SessionRequestFields.layoutCachePrefix)
+    public String layoutCachePrefix;
+
 
     @SerializedName(SessionRequestFields.isGameReaderDefaultFullscreen)
     public boolean isGameReaderDefaultFullscreen;

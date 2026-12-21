@@ -25,21 +25,21 @@ import java.lang.reflect.Type;
 
 public class LayoutUseCase extends GetCacheFileUseCase<Void> {
     private final UseCaseCallback<String> useCaseCallback;
-    private final String timestamp;
 
     public LayoutUseCase(
             IASCore core,
             UseCaseCallback<String> useCaseCallback,
-            String timestamp
+            String layoutUpdatedAt,
+            String cachePrefix
     ) {
         super(core);
         this.useCaseCallback = useCaseCallback;
         this.uniqueKey = StringsUtils.md5(
-                "f_ias_content_layout_" + core.projectSettingsAPI().apiKey()
+                "ias_content_layout_" + core.projectSettingsAPI().apiKey()
         );
-        this.timestamp = timestamp;
         this.filePath = new FilePathCacheGenerator(
-                timestamp,
+                (layoutUpdatedAt != null ? layoutUpdatedAt : "") +
+                        (cachePrefix != null ? cachePrefix : ""),
                 core,
                 FilePathCacheType.LAYOUT
         ).generate();

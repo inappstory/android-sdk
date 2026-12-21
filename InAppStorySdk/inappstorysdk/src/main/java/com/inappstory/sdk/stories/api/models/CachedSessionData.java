@@ -2,7 +2,6 @@ package com.inappstory.sdk.stories.api.models;
 
 
 import com.inappstory.sdk.core.network.content.models.StoryPlaceholder;
-import com.inappstory.sdk.network.annotations.models.SerializedName;
 
 import java.util.List;
 
@@ -13,7 +12,8 @@ public class CachedSessionData {
     public String tags;
     public List<StoryPlaceholder> placeholders;
     public String sessionId;
-    public String layoutTimestamp;
+    public String layoutUpdatedAt;
+    public String layoutCachePrefix;
     public boolean isGameReaderDefaultFullscreen;
     public String testKey;
     public String token;

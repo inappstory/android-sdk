@@ -14,7 +14,6 @@ import android.util.DisplayMetrics;
 import androidx.annotation.NonNull;
 
 import com.inappstory.sdk.core.IASCore;
-import com.inappstory.sdk.core.api.IASCallback;
 import com.inappstory.sdk.core.api.IASCallbackType;
 import com.inappstory.sdk.core.api.IASDataSettingsHolder;
 import com.inappstory.sdk.core.api.IASStatisticStoriesV1;
@@ -35,7 +34,6 @@ import com.inappstory.sdk.stories.api.models.callbacks.OpenSessionCallback;
 import com.inappstory.sdk.stories.api.models.callbacks.OpenSessionCallbackWithUID;
 import com.inappstory.sdk.stories.callbacks.SessionIsOpenedCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.errors.ErrorCallback;
-import com.inappstory.sdk.stories.outercallbacks.common.reader.StoryWidgetCallback;
 import com.inappstory.sdk.stories.statistic.GetStatisticV1Callback;
 import com.inappstory.sdk.ugc.extinterfaces.IOpenSessionCallback;
 import com.inappstory.sdk.utils.ISessionHolder;
@@ -48,7 +46,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -246,7 +243,8 @@ public class SessionManager {
             SessionRequestFields.placeholders,
             SessionRequestFields.preloadGame,
             SessionRequestFields.imagePlaceholders,
-            SessionRequestFields.layoutUpdatedAt
+            SessionRequestFields.layoutUpdatedAt,
+            SessionRequestFields.layoutCachePrefix
     });
     private final String SESSION_EXPAND = TextUtils.join(",", new String[]{
             SessionRequestFields.sessionAssets
@@ -377,7 +375,8 @@ public class SessionManager {
                                         cachedSessionData.previewAspectRatio = response.getPreviewAspectRatio();
                                         cachedSessionData.isAllowUGC = response.isAllowUgc;
                                         cachedSessionData.sessionId = response.session.id;
-                                        cachedSessionData.layoutTimestamp = Integer.toString(response.layoutUpdatedAt);
+                                        cachedSessionData.layoutUpdatedAt = Integer.toString(response.layoutUpdatedAt);
+                                        cachedSessionData.layoutCachePrefix = response.layoutCachePrefix;
                                         cachedSessionData.isGameReaderDefaultFullscreen = response.isGameReaderDefaultFullscreen;
                                         cachedSessionData.anonymous = initialSessionParameters.anonymous();
                                         cachedSessionData.testKey = core.projectSettingsAPI().testKey();

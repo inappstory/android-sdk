@@ -83,7 +83,8 @@ public class IASLayoutHolderImpl implements IASLayoutHolder {
                                     invokeIsReadyCallbacks();
                                 }
                             },
-                            cachedSessionData.layoutTimestamp
+                            cachedSessionData.layoutUpdatedAt,
+                            cachedSessionData.layoutCachePrefix
                     ).getFile();
                 }
             });
@@ -133,7 +134,8 @@ public class IASLayoutHolderImpl implements IASLayoutHolder {
                                         }
                                     }
                                 },
-                                cachedSessionData.layoutTimestamp
+                                cachedSessionData.layoutUpdatedAt,
+                                cachedSessionData.layoutCachePrefix
                         ).getLocalFile();
                     }
                 });
