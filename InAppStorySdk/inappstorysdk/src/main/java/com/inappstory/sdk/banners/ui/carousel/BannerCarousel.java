@@ -481,6 +481,19 @@ public class BannerCarousel extends FrameLayout implements Observer<BannerCarous
                                 if (removedData != null) {
                                     BannerPagerAdapter adapter = (BannerPagerAdapter) bannerViewPager.getAdapter();
                                     if (adapter != null && adapter.getCount() > 0) {
+                                        int realCount = adapter.getDataCount();
+                                        int phantomCount = adapter.getCount();
+                                        int skippedCycles = 0;
+                                        int currentInd = 0;
+                                        if (realCount != phantomCount) {
+                                            int ind = bannerViewPager.getCurrentItem();
+                                            skippedCycles = ind / realCount;
+                                            currentInd = ind - skippedCycles * realCount;
+                                            if (realCount > 1) {
+                                                final int newInd = skippedCycles * (realCount - 1) + currentInd;
+                                                bannerViewPager.setCurrentItem(newInd);
+                                            }
+                                        }
                                         adapter.removeBanner(removedData);
                                     }
                                     if (bannerHideCallback != null)
