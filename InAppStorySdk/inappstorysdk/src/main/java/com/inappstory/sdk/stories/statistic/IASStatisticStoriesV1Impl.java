@@ -62,21 +62,15 @@ public class IASStatisticStoriesV1Impl implements IASStatisticStoriesV1 {
         }
     }
 
-    private final Object openProcessLock = new Object();
+    private final Object statArrayLock = new Object();
     private final Object previewLock = new Object();
 
-    private void putStatistic(List<Object> e) {
-        synchronized (openProcessLock) {
-            if (e != null) {
-                boolean alreadyAdded = false;
-                for (List<Object> statisticObject : statistic) {
-                    if (statisticObject.size() > 1 && e.size() > 1
-                            && statisticObject.get(1).equals(e.get(1))) {
-                        alreadyAdded = true;
-                    }
-                }
-                if (!alreadyAdded)
-                    statistic.add(e);
+    private void putStatistic(List<Object> statEventVector) {
+        synchronized (statArrayLock) {
+            if (statEventVector != null && !statEventVector.isEmpty()) {
+                statEventVector.add(1, eventCount);
+                eventCount++;
+                statistic.add(statEventVector);
             }
         }
     }
@@ -114,14 +108,13 @@ public class IASStatisticStoriesV1Impl implements IASStatisticStoriesV1 {
 
 
     @Override
-    public void previewStatisticEvent(List<Integer> vals) {
+    public void addPreviewStatisticEvent(List<Integer> vals) {
         InAppStoryService service = InAppStoryService.getInstance();
         if (service == null) return;
         IASStatistic iasStatistic = core.statistic();
         boolean firstSend = !iasStatistic.hasViewedIds();
         List<Object> sendObject = new ArrayList<Object>();
         sendObject.add(5);
-        sendObject.add(eventCount);
         synchronized (previewLock) {
             for (Integer val : vals) {
                 if (!iasStatistic.hasViewedId(val)) {
@@ -133,7 +126,6 @@ public class IASStatisticStoriesV1Impl implements IASStatisticStoriesV1 {
 
         if (sendObject.size() > 2) {
             putStatistic(sendObject);
-            eventCount++;
         }
 
         if (firstSend) {
@@ -144,59 +136,61 @@ public class IASStatisticStoriesV1Impl implements IASStatisticStoriesV1 {
     @Override
     public void sendStatistic() {
 
-        final String sessionId = ((IASDataSettingsHolder)core.settingsAPI()).sessionIdOrEmpty();
+        final String sessionId = ((IASDataSettingsHolder) core.settingsAPI()).sessionIdOrEmpty();
         if (sessionId.isEmpty()) return;
-        synchronized (openProcessLock) {
+        synchronized (statArrayLock) {
             if (statistic.isEmpty()) {
                 return;
             }
-        }
-        if (disabled || softDisabled) {
-            statistic.clear();
-            return;
+            if (softDisabled()) {
+                statistic.clear();
+                return;
+            }
         }
         new ConnectionCheck().check(core.appContext(), new ConnectionCheckCallback(core) {
             @Override
             public void success() {
                 try {
-                    synchronized (openProcessLock) {
-                        final List<List<Object>> notSendingStatistic = new ArrayList<>(statistic);
-                        StatisticSendObject statisticSendObject = new StatisticSendObject(
+                    StatisticSendObject statisticSendObject;
+                    final List<List<Object>> notSendingStatistic;
+                    synchronized (statArrayLock) {
+                        notSendingStatistic = new ArrayList<>(statistic);
+                        statisticSendObject = new StatisticSendObject(
                                 sessionId,
-                                new ArrayList<>(statistic)
+                                notSendingStatistic
                         );
                         statistic.clear();
-
-                        final String updateUUID = core.statistic().profiling().addTask(
-                                "api_session_update"
-                        );
-                        core.network().enqueue(
-                                core.network().getApi().sessionUpdate(
-                                        statisticSendObject,
-                                        userId,
-                                        locale
-                                ),
-                                new NetworkCallback<SessionResponse>() {
-                                    @Override
-                                    public void onSuccess(SessionResponse response) {
-                                        core.statistic().profiling().setReady(updateUUID);
-                                    }
-
-                                    @Override
-                                    public void errorDefault(String message) {
-                                        core.statistic().profiling().setReady(updateUUID);
-                                        for (List<Object> statisticObject : notSendingStatistic) {
-                                            putStatistic(statisticObject);
-                                        }
-                                    }
-
-                                    @Override
-                                    public Type getType() {
-                                        return SessionResponse.class;
-                                    }
-                                });
-
                     }
+                    final String updateUUID = core.statistic().profiling().addTask(
+                            "api_session_update"
+                    );
+                    core.network().enqueue(
+                            core.network().getApi().sessionUpdate(
+                                    statisticSendObject,
+                                    userId,
+                                    locale
+                            ),
+                            new NetworkCallback<SessionResponse>() {
+                                @Override
+                                public void onSuccess(SessionResponse response) {
+                                    core.statistic().profiling().setReady(updateUUID);
+                                }
+
+                                @Override
+                                public void errorDefault(String message) {
+                                    core.statistic().profiling().setReady(updateUUID);
+                                    synchronized (statArrayLock) {
+                                        statistic.addAll(notSendingStatistic);
+                                    }
+
+                                }
+
+                                @Override
+                                public Type getType() {
+                                    return SessionResponse.class;
+                                }
+                            });
+
                 } catch (Exception e) {
                     core.exceptionManager().createExceptionLog(e);
                 }
@@ -233,63 +227,70 @@ public class IASStatisticStoriesV1Impl implements IASStatisticStoriesV1 {
         }
     }
 
+    private void addCompletedStatisticEvent(int eventType, int storyId, int index, Integer time) {
+        ArrayList<Object> statObject = new ArrayList<>();
+        statObject.add(eventType);
+        statObject.add(storyId);
+        statObject.add(index);
+        statObject.add(time != null ? time : 0);
+        putStatistic(statObject);
+    }
+
 
     private int eventCount = 0;
-
-    @Override
-    public void increaseEventCount() {
-        eventCount++;
-    }
 
     private final Object eventLock = new Object();
 
     @Override
-    public void closeStatisticEvent(final Integer time, boolean clear) {
-
+    public void closeStatisticEvent(final Integer time, boolean doNotClearEvent) {
         StatisticEvent event = new StatisticEvent();
-        int count = 0;
         synchronized (eventLock) {
             if (currentEvent == null) return;
             event.eventType = currentEvent.eventType;
             event.storyId = currentEvent.storyId;
             event.index = currentEvent.index;
             event.timer = currentEvent.timer;
-            count = eventCount;
+            if (!doNotClearEvent)
+                currentEvent = null;
         }
 
         ArrayList<Object> statObject = new ArrayList<>();
         statObject.add(event.eventType);
-        statObject.add(count);
         statObject.add(event.storyId);
         statObject.add(event.index);
         statObject.add(Math.max(time != null ? time : System.currentTimeMillis() - event.timer, 0));
         putStatistic(statObject);
-        if (!clear)
-            synchronized (eventLock) {
-                currentEvent = null;
-            }
+
     }
 
     @Override
     public void closeStatisticEvent() {
         closeStatisticEvent(null, false);
-        eventCount++;
     }
 
     @Override
-    public void addStatisticBlock(int storyId, int index) {
-        boolean closeStat = false;
+    public void createNewSlideStatisticEvent(int storyId, int index) {
+        StatisticEvent event = new StatisticEvent();
         synchronized (eventLock) {
-            if (currentEvent != null) closeStat = true;
+            if (currentEvent == null) return;
+            event.eventType = currentEvent.eventType;
+            event.storyId = currentEvent.storyId;
+            event.index = currentEvent.index;
+            event.timer = currentEvent.timer;
+            currentEvent = new StatisticEvent(1, storyId, index);
         }
-        if (closeStat)
-            closeStatisticEvent();
-        addStatisticEvent(1, storyId, index);
+
+        ArrayList<Object> statObject = new ArrayList<>();
+        statObject.add(event.eventType);
+        statObject.add(event.storyId);
+        statObject.add(event.index);
+        statObject.add(Math.max(System.currentTimeMillis() - event.timer, 0));
+        putStatistic(statObject);
     }
 
 
     @Override
-    public void addLinkOpenStatistic(int storyId, int slideIndex) {
+    public void changeCurrentEventTypeToLink(int storyId, int slideIndex) {
         synchronized (eventLock) {
             if (currentEvent != null) {
                 if (currentEvent.index == slideIndex && currentEvent.storyId == storyId) {
@@ -302,17 +303,13 @@ public class IASStatisticStoriesV1Impl implements IASStatisticStoriesV1 {
     @Override
     public void addDeeplinkClickStatistic(int id) {
         closeStatisticEvent();
-        addStatisticEvent(1, id, 0);
-        closeStatisticEvent(0, false);
-        eventCount++;
-        addStatisticEvent(2, id, 0);
-        closeStatisticEvent(0, false);
+        addCompletedStatisticEvent(1, id, 0, 0);
+        addCompletedStatisticEvent(2, id, 0, 0);
     }
 
     @Override
     public void addGameClickStatistic(int id) {
         closeStatisticEvent();
-        addStatisticEvent(1, id, 0);
-        closeStatisticEvent(0, false);
+        addCompletedStatisticEvent(1, id, 0, 0);
     }
 }

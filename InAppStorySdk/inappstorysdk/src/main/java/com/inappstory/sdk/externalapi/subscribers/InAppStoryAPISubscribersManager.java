@@ -3,7 +3,6 @@ package com.inappstory.sdk.externalapi.subscribers;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -32,7 +31,6 @@ import com.inappstory.sdk.externalapi.storylist.IASStoryListRequestData;
 import com.inappstory.sdk.externalapi.storylist.IASStoryListSessionData;
 import com.inappstory.sdk.game.cache.SuccessUseCaseCallback;
 import com.inappstory.sdk.game.cache.UseCaseError;
-import com.inappstory.sdk.game.reader.GameStoryData;
 import com.inappstory.sdk.imageloader.CustomFileLoader;
 import com.inappstory.sdk.stories.api.models.ContentType;
 import com.inappstory.sdk.core.network.content.callbacks.LoadFavoritesCallback;
@@ -389,7 +387,7 @@ public class InAppStoryAPISubscribersManager {
                 new GetStatisticV1Callback() {
                     @Override
                     public void get(@NonNull IASStatisticStoriesV1 manager) {
-                        manager.previewStatisticEvent(newIndexes);
+                        manager.addPreviewStatisticEvent(newIndexes);
                     }
                 }
         );

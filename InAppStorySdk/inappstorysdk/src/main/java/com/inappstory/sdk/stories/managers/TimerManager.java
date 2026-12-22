@@ -137,7 +137,6 @@ public class TimerManager {
                     public void get(@NonNull IASStatisticStoriesV1 manager) {
                         manager.closeStatisticEvent(null, true);
                         manager.sendStatistic();
-                        manager.increaseEventCount();
                     }
                 }
         );

@@ -27,7 +27,6 @@ import com.inappstory.sdk.core.ui.screens.ShareProcessHandler;
 import com.inappstory.sdk.core.ui.screens.storyreader.BaseStoryScreen;
 import com.inappstory.sdk.core.ui.screens.storyreader.LaunchStoryScreenAppearance;
 import com.inappstory.sdk.core.utils.CallbackTypesConverter;
-import com.inappstory.sdk.stories.cache.SessionAssetsIsReadyCallback;
 import com.inappstory.sdk.inner.share.InnerShareData;
 import com.inappstory.sdk.stories.api.models.ContentIdWithIndex;
 import com.inappstory.sdk.stories.api.models.ContentType;
@@ -45,7 +44,6 @@ import com.inappstory.sdk.stories.utils.ShowGoodsCallback;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 public class ReaderManager {
 
@@ -309,7 +307,7 @@ public class ReaderManager {
             core.statistic().storiesV1(getSessionId(), new GetStatisticV1Callback() {
                 @Override
                 public void get(@NonNull IASStatisticStoriesV1 manager) {
-                    manager.addLinkOpenStatistic(currentStId, slideIndex);
+                    manager.changeCurrentEventTypeToLink(currentStId, slideIndex);
                 }
             });
         }
@@ -504,9 +502,11 @@ public class ReaderManager {
             core.statistic().storiesV1(getSessionId(), new GetStatisticV1Callback() {
                 @Override
                 public void get(@NonNull IASStatisticStoriesV1 manager) {
-                    manager.addStatisticBlock(currentStoryId,
-                            currentSlideIndex);
-                    manager.previewStatisticEvent(lst);
+                    manager.createNewSlideStatisticEvent(
+                            currentStoryId,
+                            currentSlideIndex
+                    );
+                    manager.addPreviewStatisticEvent(lst);
                 }
             });
         synchronized (subscribers) {

@@ -9,7 +9,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
@@ -50,7 +49,6 @@ import com.inappstory.sdk.stories.statistic.IASStatisticStoriesV2Impl;
 import com.inappstory.sdk.stories.ui.reader.ActiveStoryItem;
 import com.inappstory.sdk.stories.utils.LoopedExecutor;
 import com.inappstory.sdk.ugc.list.OnUGCItemClick;
-import com.inappstory.sdk.utils.ScheduledTPEManager;
 import com.inappstory.sdk.utils.StringsUtils;
 
 import java.util.ArrayList;
@@ -60,7 +58,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
 
 public class StoriesList extends RecyclerView {
     public StoriesList(@NonNull Context context) {
@@ -403,7 +400,7 @@ public class StoriesList extends RecyclerView {
                                                 new GetStatisticV1Callback() {
                                                     @Override
                                                     public void get(@NonNull IASStatisticStoriesV1 manager) {
-                                                        manager.previewStatisticEvent(newIndexes);
+                                                        manager.addPreviewStatisticEvent(newIndexes);
                                                     }
                                                 }
                                         );

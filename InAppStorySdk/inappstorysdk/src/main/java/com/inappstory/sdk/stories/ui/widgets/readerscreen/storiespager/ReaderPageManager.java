@@ -2,7 +2,6 @@ package com.inappstory.sdk.stories.ui.widgets.readerscreen.storiespager;
 
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -310,7 +309,7 @@ public class ReaderPageManager implements IReaderSlideViewModel {
                                 new GetStatisticV1Callback() {
                                     @Override
                                     public void get(@NonNull IASStatisticStoriesV1 manager) {
-                                        manager.addLinkOpenStatistic(storyId, slideIndex);
+                                        manager.changeCurrentEventTypeToLink(storyId, slideIndex);
                                     }
                                 }
                         );
@@ -581,7 +580,10 @@ public class ReaderPageManager implements IReaderSlideViewModel {
             core.statistic().storiesV1(new GetStatisticV1Callback() {
                 @Override
                 public void get(@NonNull IASStatisticStoriesV1 manager) {
-                    manager.addStatisticBlock(storyId, slideIndex);
+                    manager.createNewSlideStatisticEvent(
+                            storyId,
+                            slideIndex
+                    );
                 }
             });
         }
