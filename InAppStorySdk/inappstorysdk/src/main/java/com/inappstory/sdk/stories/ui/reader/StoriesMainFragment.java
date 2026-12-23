@@ -752,7 +752,7 @@ public abstract class StoriesMainFragment extends Fragment implements
                         new GetStatisticV1Callback() {
                             @Override
                             public void get(@NonNull IASStatisticStoriesV1 manager) {
-                                manager.closeStatisticEvent();
+                                manager.completeCurrentStatisticEvent();
                             }
                         }
                 );

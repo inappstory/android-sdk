@@ -1010,7 +1010,7 @@ public class InAppStoryManager implements IASBackPressHandler {
                         core.statistic().storiesV1(new GetStatisticV1Callback() {
                             @Override
                             public void get(@NonNull IASStatisticStoriesV1 manager) {
-                                manager.closeStatisticEvent();
+                                manager.completeCurrentStatisticEvent();
                             }
                         });
                         core.settingsAPI().destroy();

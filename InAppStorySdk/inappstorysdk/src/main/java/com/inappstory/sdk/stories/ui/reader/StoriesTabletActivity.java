@@ -897,7 +897,7 @@ public class StoriesTabletActivity extends IASActivity implements BaseStoryScree
                             new GetStatisticV1Callback() {
                                 @Override
                                 public void get(@NonNull IASStatisticStoriesV1 manager) {
-                                    manager.closeStatisticEvent();
+                                    manager.completeCurrentStatisticEvent();
                                 }
                             }
                     );

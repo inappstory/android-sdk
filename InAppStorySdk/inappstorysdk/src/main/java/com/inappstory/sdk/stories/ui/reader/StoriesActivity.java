@@ -12,7 +12,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
@@ -822,7 +821,7 @@ public class StoriesActivity extends IASActivity implements BaseStoryScreen, Sho
                             new GetStatisticV1Callback() {
                                 @Override
                                 public void get(@NonNull IASStatisticStoriesV1 manager) {
-                                    manager.closeStatisticEvent();
+                                    manager.completeCurrentStatisticEvent();
                                 }
                             }
                     );

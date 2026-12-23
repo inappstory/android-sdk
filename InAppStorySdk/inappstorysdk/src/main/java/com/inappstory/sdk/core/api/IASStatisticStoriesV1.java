@@ -7,8 +7,8 @@ public interface IASStatisticStoriesV1 extends StatDisabled {
     List<List<Object>> extractCurrentStatistic();
     void addPreviewStatisticEvent(List<Integer> vals);
     void sendStatistic();
-    void closeStatisticEvent(final Integer time, boolean clear);
-    void closeStatisticEvent();
+    void completeCurrentStatisticEvent(boolean clearEvent);
+    void completeCurrentStatisticEvent();
     void createNewSlideStatisticEvent(int storyId, int index);
     void changeCurrentEventTypeToLink(int storyId, int slideIndex);
     void addDeeplinkClickStatistic(int id);

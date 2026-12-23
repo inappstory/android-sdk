@@ -1,7 +1,5 @@
 package com.inappstory.sdk.stories.managers;
 
-import android.util.Log;
-
 import androidx.annotation.NonNull;
 
 import com.inappstory.sdk.InAppStoryService;
@@ -135,7 +133,7 @@ public class TimerManager {
                 new GetStatisticV1Callback() {
                     @Override
                     public void get(@NonNull IASStatisticStoriesV1 manager) {
-                        manager.closeStatisticEvent(null, true);
+                        manager.completeCurrentStatisticEvent(false);
                         manager.sendStatistic();
                     }
                 }
