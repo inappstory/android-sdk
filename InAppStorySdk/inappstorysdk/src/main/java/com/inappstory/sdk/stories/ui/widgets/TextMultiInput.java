@@ -394,9 +394,12 @@ public class TextMultiInput extends LinearLayout {
                     }
                 });
                 phoneNumberHint.setBackground(null);
-                //mainText.setLayoutParams(new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                 phoneNumberHint.setClickable(false);
                 phoneNumberHint.setFocusable(false);
+                phoneNumberHint.setFocusableInTouchMode(false);
+                phoneNumberHint.setEnabled(false);
+                phoneNumberHint.setCursorVisible(false);
+                phoneNumberHint.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); // ← ДОБАВИТЬ: скрывает от скринридеров
                 phoneNumberHint.setLayoutParams(mainTextLp);
                 mainText.setSingleLine(true);
                 mainText.setMaxLines(1);
@@ -408,6 +411,7 @@ public class TextMultiInput extends LinearLayout {
                 addView(countryCodeText);
                 addView(divider);
                 addView(rl);
+                mainText.bringToFront();
                 break;
         }
     }
