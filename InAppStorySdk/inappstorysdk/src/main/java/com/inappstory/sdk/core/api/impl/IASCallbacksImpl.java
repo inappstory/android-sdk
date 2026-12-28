@@ -29,6 +29,7 @@ import com.inappstory.sdk.stories.outercallbacks.common.reader.LikeDislikeStoryC
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ShowSlideCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ShowStoryCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.StoryWidgetCallback;
+import com.inappstory.sdk.stories.outercallbacks.common.reader.UpdateSoundStatusCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.single.SingleLoadCallback;
 
 public class IASCallbacksImpl implements IASCallbacks {
@@ -70,6 +71,12 @@ public class IASCallbacksImpl implements IASCallbacks {
             case FAVORITE:
                 if (favoriteStoryCallback != null) {
                     useIASCallback.use(favoriteStoryCallback);
+                    return;
+                }
+                break;
+            case UPDATE_SOUND_STATUS:
+                if (updateSoundStatusCallback != null) {
+                    useIASCallback.use(updateSoundStatusCallback);
                     return;
                 }
                 break;
@@ -208,6 +215,9 @@ public class IASCallbacksImpl implements IASCallbacks {
             case FAVORITE:
                 favoriteStoryCallback = (FavoriteStoryCallback) callback;
                 return;
+            case UPDATE_SOUND_STATUS:
+                updateSoundStatusCallback = (UpdateSoundStatusCallback) callback;
+                return;
             case SHOW_SLIDE:
                 showSlideCallback = (ShowSlideCallback) callback;
                 return;
@@ -281,6 +291,7 @@ public class IASCallbacksImpl implements IASCallbacks {
     private CallToActionCallback callToActionCallback;
     private CloseStoryCallback closeStoryCallback;
     private FavoriteStoryCallback favoriteStoryCallback;
+    private UpdateSoundStatusCallback updateSoundStatusCallback;
     private LikeDislikeStoryCallback likeDislikeStoryCallback;
     private InAppMessageLoadCallback inAppMessageLoadCallback;
     private ShowInAppMessageCallback showInAppMessageCallback;

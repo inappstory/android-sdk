@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.inappstory.sdk.core.IASCore;
 import com.inappstory.sdk.core.api.IASCallbackType;
+import com.inappstory.sdk.core.api.IASDataSettingsHolder;
 import com.inappstory.sdk.core.api.UseIASCallback;
 import com.inappstory.sdk.core.data.IContentWithStatus;
 import com.inappstory.sdk.core.data.IReaderContent;
@@ -18,6 +19,8 @@ import com.inappstory.sdk.stories.api.models.ShareObject;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ClickOnShareStoryCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.FavoriteStoryCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.LikeDislikeStoryCallback;
+import com.inappstory.sdk.stories.outercallbacks.common.reader.SoundStatus;
+import com.inappstory.sdk.stories.outercallbacks.common.reader.UpdateSoundStatusCallback;
 import com.inappstory.sdk.stories.ui.widgets.readerscreen.storiespager.ReaderPageManager;
 
 import java.lang.reflect.Type;
@@ -198,7 +201,26 @@ public class ButtonsPanelManager {
     ButtonsPanel panel;
 
     public void soundClick() {
+        final boolean currentStatus = ((IASDataSettingsHolder) core.settingsAPI()).isSoundOn();
         pageManager.changeSoundStatus();
+        final IContentWithStatus content =
+                core.contentHolder().getByIdAndType(
+                        storyId, pageManager.getViewContentType()
+                );
+        if (!(content instanceof IReaderContent)) return;
+        final IReaderContent story = (IReaderContent) content;
+        core.callbacksAPI().useCallback(
+                IASCallbackType.UPDATE_SOUND_STATUS,
+                new UseIASCallback<UpdateSoundStatusCallback>() {
+                    @Override
+                    public void use(@NonNull UpdateSoundStatusCallback callback) {
+                        callback.updateSoundStatus(
+                                pageManager.getSlideData(story),
+                                new SoundStatus(!currentStatus)
+                        );
+                    }
+                }
+        );
     }
 
     public void refreshSoundStatus() {
