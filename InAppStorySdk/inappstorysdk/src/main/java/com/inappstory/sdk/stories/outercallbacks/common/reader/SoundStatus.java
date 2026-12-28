@@ -5,5 +5,9 @@ public class SoundStatus {
         this.isOn = isOn;
     }
 
-    public boolean isOn;
+    public boolean isOn() {
+        return isOn;
+    }
+
+    private boolean isOn;
 }

@@ -22,7 +22,7 @@ import com.inappstory.sdk.stories.outercallbacks.common.reader.LikeDislikeStoryC
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ShowSlideCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ShowStoryCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.StoryWidgetCallback;
-import com.inappstory.sdk.stories.outercallbacks.common.reader.UpdateSoundStatusCallback;
+import com.inappstory.sdk.stories.outercallbacks.common.reader.SoundUpdateStatusCallback;
 
 public class IASCallbacksExternalAPIImpl implements IASCallbacksExternalAPI {
 
@@ -84,11 +84,11 @@ public class IASCallbacksExternalAPIImpl implements IASCallbacksExternalAPI {
         });
     }
 
-    public void updateSoundStatus(final UpdateSoundStatusCallback updateSoundStatusCallback) {
+    public void updateSoundStatus(final SoundUpdateStatusCallback soundUpdateStatusCallback) {
         useCore(new UseIASCoreCallback() {
             @Override
             public void use(@NonNull IASCore core) {
-                core.callbacksAPI().setCallback(IASCallbackType.UPDATE_SOUND_STATUS, updateSoundStatusCallback);
+                core.callbacksAPI().setCallback(IASCallbackType.SOUND_UPDATE_STATUS, soundUpdateStatusCallback);
             }
         });
     }

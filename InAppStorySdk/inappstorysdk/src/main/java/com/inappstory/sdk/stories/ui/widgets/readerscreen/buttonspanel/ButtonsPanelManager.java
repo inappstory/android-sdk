@@ -12,7 +12,6 @@ import com.inappstory.sdk.core.ui.screens.ShareProcessHandler;
 import com.inappstory.sdk.inner.share.InnerShareData;
 import com.inappstory.sdk.network.callbacks.NetworkCallback;
 import com.inappstory.sdk.network.models.Response;
-import com.inappstory.sdk.share.IShareCompleteListener;
 import com.inappstory.sdk.stories.api.models.ContentIdWithIndex;
 import com.inappstory.sdk.stories.api.models.ContentType;
 import com.inappstory.sdk.stories.api.models.ShareObject;
@@ -20,7 +19,7 @@ import com.inappstory.sdk.stories.outercallbacks.common.reader.ClickOnShareStory
 import com.inappstory.sdk.stories.outercallbacks.common.reader.FavoriteStoryCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.LikeDislikeStoryCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.SoundStatus;
-import com.inappstory.sdk.stories.outercallbacks.common.reader.UpdateSoundStatusCallback;
+import com.inappstory.sdk.stories.outercallbacks.common.reader.SoundUpdateStatusCallback;
 import com.inappstory.sdk.stories.ui.widgets.readerscreen.storiespager.ReaderPageManager;
 
 import java.lang.reflect.Type;
@@ -210,11 +209,11 @@ public class ButtonsPanelManager {
         if (!(content instanceof IReaderContent)) return;
         final IReaderContent story = (IReaderContent) content;
         core.callbacksAPI().useCallback(
-                IASCallbackType.UPDATE_SOUND_STATUS,
-                new UseIASCallback<UpdateSoundStatusCallback>() {
+                IASCallbackType.SOUND_UPDATE_STATUS,
+                new UseIASCallback<SoundUpdateStatusCallback>() {
                     @Override
-                    public void use(@NonNull UpdateSoundStatusCallback callback) {
-                        callback.updateSoundStatus(
+                    public void use(@NonNull SoundUpdateStatusCallback callback) {
+                        callback.updateStatus(
                                 pageManager.getSlideData(story),
                                 new SoundStatus(!currentStatus)
                         );

@@ -29,7 +29,7 @@ import com.inappstory.sdk.stories.outercallbacks.common.reader.LikeDislikeStoryC
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ShowSlideCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ShowStoryCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.StoryWidgetCallback;
-import com.inappstory.sdk.stories.outercallbacks.common.reader.UpdateSoundStatusCallback;
+import com.inappstory.sdk.stories.outercallbacks.common.reader.SoundUpdateStatusCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.single.SingleLoadCallback;
 
 public class IASCallbacksImpl implements IASCallbacks {
@@ -74,9 +74,9 @@ public class IASCallbacksImpl implements IASCallbacks {
                     return;
                 }
                 break;
-            case UPDATE_SOUND_STATUS:
-                if (updateSoundStatusCallback != null) {
-                    useIASCallback.use(updateSoundStatusCallback);
+            case SOUND_UPDATE_STATUS:
+                if (soundUpdateStatusCallback != null) {
+                    useIASCallback.use(soundUpdateStatusCallback);
                     return;
                 }
                 break;
@@ -215,8 +215,8 @@ public class IASCallbacksImpl implements IASCallbacks {
             case FAVORITE:
                 favoriteStoryCallback = (FavoriteStoryCallback) callback;
                 return;
-            case UPDATE_SOUND_STATUS:
-                updateSoundStatusCallback = (UpdateSoundStatusCallback) callback;
+            case SOUND_UPDATE_STATUS:
+                soundUpdateStatusCallback = (SoundUpdateStatusCallback) callback;
                 return;
             case SHOW_SLIDE:
                 showSlideCallback = (ShowSlideCallback) callback;
@@ -291,7 +291,7 @@ public class IASCallbacksImpl implements IASCallbacks {
     private CallToActionCallback callToActionCallback;
     private CloseStoryCallback closeStoryCallback;
     private FavoriteStoryCallback favoriteStoryCallback;
-    private UpdateSoundStatusCallback updateSoundStatusCallback;
+    private SoundUpdateStatusCallback soundUpdateStatusCallback;
     private LikeDislikeStoryCallback likeDislikeStoryCallback;
     private InAppMessageLoadCallback inAppMessageLoadCallback;
     private ShowInAppMessageCallback showInAppMessageCallback;
