@@ -21,6 +21,7 @@ import com.inappstory.sdk.stories.outercallbacks.common.reader.FavoriteStoryCall
 import com.inappstory.sdk.stories.outercallbacks.common.reader.LikeDislikeStoryCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ShowSlideCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.ShowStoryCallback;
+import com.inappstory.sdk.stories.outercallbacks.common.reader.SoundUpdateStatusCallback;
 import com.inappstory.sdk.stories.outercallbacks.common.reader.StoryWidgetCallback;
 
 public class IASCallbacksExternalAPIImpl implements IASCallbacksExternalAPI {
@@ -79,6 +80,15 @@ public class IASCallbacksExternalAPIImpl implements IASCallbacksExternalAPI {
             @Override
             public void use(@NonNull IASCore core) {
                 core.callbacksAPI().setCallback(IASCallbackType.FAVORITE, favoriteStoryCallback);
+            }
+        });
+    }
+
+    public void updateSoundStatus(final SoundUpdateStatusCallback soundUpdateStatusCallback) {
+        useCore(new UseIASCoreCallback() {
+            @Override
+            public void use(@NonNull IASCore core) {
+                core.callbacksAPI().setCallback(IASCallbackType.SOUND_UPDATE_STATUS, soundUpdateStatusCallback);
             }
         });
     }

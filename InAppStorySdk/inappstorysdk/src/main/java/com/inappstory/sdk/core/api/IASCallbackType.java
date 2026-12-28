@@ -7,6 +7,7 @@ public enum IASCallbackType {
     SHOW_SLIDE,
     LIKE_DISLIKE,
     FAVORITE,
+    SOUND_UPDATE_STATUS,
     CLOSE_STORY,
     STORY_WIDGET,
     ONBOARDING,
