@@ -623,10 +623,9 @@ public class BannerCarousel extends FrameLayout implements Observer<BannerCarous
     public void onUpdate(final BannerCarouselState newValue) {
         if (newValue == null || newValue.loadState() == null) return;
         if (bannerCarouselViewModel == null) return;
-        if (currentLoadState == BannersWidgetLoadStates.LOADED && newValue.currentIndex() != null) {
-            Log.e("bannerCarouselNav", "ind " +
-                    bannerViewPager.getCurrentItem() + " " +
-                    newValue.currentIndex());
+        if (currentLoadState == BannersWidgetLoadStates.LOADED &&
+                newValue.loadState() == BannersWidgetLoadStates.LOADED &&
+                newValue.currentIndex() != null) {
             if (bannerViewPager.getCurrentItem() != newValue.currentIndex()) {
                 bannerViewPager.post(new Runnable() {
                     @Override

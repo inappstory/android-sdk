@@ -51,6 +51,10 @@ public class IASBannersImpl implements IASBanners {
                 .widgetViewModels()
                 .bannerPlaceViewModels()
                 .getOrCreateContentPlaceViewModel(placeId);
+        String currentPlaceId = bannerPlaceViewModel.placeId();
+        if (currentPlaceId == null) {
+            bannerPlaceViewModel.placeId(placeId);
+        }
         if (settingsHolder.anonymous()) {
 
             bannerPlaceViewModel.updateState(
@@ -110,7 +114,9 @@ public class IASBannersImpl implements IASBanners {
                         uniqueId,
                         content,
                         null,
-                        content.isEmpty() ? BannersWidgetLoadStates.EMPTY : BannersWidgetLoadStates.LOADED
+                        content.isEmpty() ?
+                                BannersWidgetLoadStates.EMPTY :
+                                BannersWidgetLoadStates.LOADED
                 );
             }
 
@@ -419,6 +425,9 @@ public class IASBannersImpl implements IASBanners {
                         .iterationId(UUID.randomUUID().toString());
             }
             state.loadState(loadState);
+            if (state instanceof BannerCarouselState) {
+                ((BannerCarouselState) state).currentIndex(0);
+            }
             bannerPlaceViewModel.updateState(state);
         }
     }
