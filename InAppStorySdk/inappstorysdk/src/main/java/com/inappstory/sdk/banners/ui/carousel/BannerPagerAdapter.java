@@ -86,12 +86,17 @@ public class BannerPagerAdapter extends PagerAdapter implements Observer<BannerS
         }
         IBanner banner = banners.get(position % banners.size());
         final int bannerId = banner.id();
-        bannerViewModel = core
+        IBannersWidgetViewModel bannersWidgetViewModel = core
                 .widgetViewModels()
                 .bannerPlaceViewModels()
                 .get(
                         uniqueId
-                )
+                );
+        if (bannersWidgetViewModel == null) {
+            bannerInitFailed(false);
+            return new BannerView(container.getContext());
+        }
+        bannerViewModel = bannersWidgetViewModel
                 .getBannerViewModel(
                         bannerId,
                         position

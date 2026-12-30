@@ -251,6 +251,7 @@ public class ReaderPageFragment extends Fragment {
                     }
                 }
             }
+            if (topOffset == null || bottomOffset == null) return;
             LinearLayout.LayoutParams topLP = (LinearLayout.LayoutParams) topOffset.getLayoutParams();
             LinearLayout.LayoutParams bottomLp = (LinearLayout.LayoutParams) bottomOffset.getLayoutParams();
 
