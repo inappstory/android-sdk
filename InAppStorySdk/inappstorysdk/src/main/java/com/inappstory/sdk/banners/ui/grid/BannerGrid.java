@@ -438,6 +438,7 @@ public class BannerGrid extends IasDynamicGridLayout implements Observer<BannerL
                 public void run() {
                     for (int i = 0; i < childCount; i++) {
                         BannerView bannerView = ((BannerView) getChildAt(i));
+                        if (bannerView == null) continue;
                         IBannerViewModel viewModel = bannerView.viewModel();
                         if (viewModel == null) continue;
                         boolean visibility = bannerView.checkVisibility();
