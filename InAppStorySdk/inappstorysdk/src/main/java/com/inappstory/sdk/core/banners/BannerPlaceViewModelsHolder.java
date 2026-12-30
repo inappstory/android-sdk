@@ -130,6 +130,7 @@ public class BannerPlaceViewModelsHolder {
     public void reloadSession() {
         List<IBannersWidgetViewModel> placeViewModels;
         synchronized (lock) {
+            closedBannerIds.clear();
             placeViewModels = new ArrayList<>(viewModels.values());
             // viewModels.clear();
         }
@@ -141,6 +142,7 @@ public class BannerPlaceViewModelsHolder {
     public void clear() {
         List<IBannersWidgetViewModel> placeViewModels;
         synchronized (lock) {
+            closedBannerIds.clear();
             placeViewModels = new ArrayList<>(viewModels.values());
             viewModels.clear();
         }
